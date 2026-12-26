@@ -1,0 +1,27 @@
+{
+  "name": "حِصَصي — إدارة الباقات والحصص وتنبيهات واتساب",
+  "short_name": "حِصَصي",
+  "description": "تطبيق عربي سريع لإدارة الباقات والحصص والاشتراكات والتقارير المالية مع تنبيهات واتساب فورية.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061329",
+  "theme_color": "#0b254a",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
