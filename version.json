@@ -1,0 +1,11 @@
+{
+  "version": "1.1.0",
+  "build": 2,
+  "releasedAt": "2026-12-27",
+  "notes": "نظام التحديث التلقائي المباشر (OTA) لكل النسخ: الويب / آيفون / أندرويد / ويندوز",
+  "indexSha256": "d3372bd83cc31a359d10448dd9810e5619a2d9946aa53d991ef29af7bb9a1f83",
+  "appUrl": "https://alilo316.github.io/ELEDARA/",
+  "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
+  "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
+  "apkUrl": "https://alilo316.github.io/ELEDARA/ElEdara.apk"
+}

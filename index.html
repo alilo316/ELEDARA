@@ -932,6 +932,16 @@
         <button id="btnOpenActivateNow" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0">🔑 ترقية للنسخة المدفوعة</button>
       </div>
     </div>
+    <!-- Automatic Live OTA Update Banner -->
+    <div id="updateBanner" class="trial-strip hidden no-print" style="background:linear-gradient(90deg,#064e3b 0%,#047857 100%);border-bottom-color:rgba(110,231,183,0.55)">
+      <div class="container trial-strip-inner">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:#ecfdf5">
+          <span>✨</span>
+          <span id="updateBannerText">يتوفر تحديث جديد جاهز للتطبيق (دون فقدان أي بيانات)</span>
+        </div>
+        <button id="btnApplyUpdateNow" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0">🔄 تحديث الآن</button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
@@ -1443,6 +1453,13 @@
             <div class="section-desc">يتطلب كود المالك مع حفظ نسخة LOSHABACK تلقائياً قبل المسح</div>
           </div>
           <button id="btnClearAllData" type="button" class="btn btn-danger-soft btn-sm">دخول المالك والتفريغ</button>
+        </div>
+        <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
+          <div>
+            <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.1.0</strong> — يتم تنزيل التحديثات تلقائياً عند توفر الإنترنت دون المساس ببياناتك.</div>
+          </div>
+          <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
         <div class="badge-primary" style="padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.7">
           <strong>ملاحظة أمان مهمة:</strong> احتفظ بملف <strong>LOSHABACK.json</strong> أسبوعياً. في حال استعادته على جهاز آخر سيتم تحميل البيانات بأمان لكن سيُطلب كود تفعيل جديد مخصص لذلك الجهاز.
@@ -5517,13 +5534,119 @@
       return false;
     };
 
+    // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK)
+    const APP_VERSION = '1.1.0';
+    const APP_BUILD = 2;
+    const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
+    let otaUpdateMode = '';
+    function setUpdateStatus(msg) {
+      const el = document.getElementById('updateStatusText');
+      if (el) el.textContent = msg;
+    }
+    function showUpdateReadyBanner(version, notes, mode) {
+      otaUpdateMode = mode;
+      const b = document.getElementById('updateBanner');
+      const t = document.getElementById('updateBannerText');
+      if (t) t.textContent = `يتوفر تحديث جديد (${version || 'جديد'})${notes ? ' — ' + notes : ''} • اضغط تحديث الآن (بياناتك محفوظة بأمان)`;
+      if (b) b.classList.remove('hidden');
+      setUpdateStatus(`✨ جاهز للتحديث إلى الإصدار ${version || 'الأحدث'} — اضغط زر «تحديث الآن» بالأعلى.`);
+    }
+    window.__onNativeUpdateReady = (ver, notes) => {
+      showUpdateReadyBanner(ver, notes, 'android');
+      showToast(`✨ تم تحميل تحديث جديد (${ver}) تلقائياً — اضغط «تحديث الآن» بالأعلى`);
+    };
+    window.__onNativeUpdateStatus = (msg) => {
+      setUpdateStatus(msg);
+      showToast(msg);
+    };
+    async function checkForAppUpdate(manual = false) {
+      // 1) Android APK native OTA bridge
+      if (window.AndroidBridge && typeof window.AndroidBridge.checkForUpdate === 'function') {
+        if (manual) setUpdateStatus('جاري التحقق من التحديثات...');
+        window.AndroidBridge.checkForUpdate(!!manual);
+        return;
+      }
+      // 2) Windows EXE local Go OTA backend (preserves 127.0.0.1:47821 localStorage origin!)
+      const isWinLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '47821';
+      if (isWinLocal) {
+        try {
+          if (manual) setUpdateStatus('جاري التحقق وتنزيل التحديثات...');
+          const ep = manual ? '/__eledara_check_update' : '/__eledara_update_status';
+          const r = await fetch(ep, { cache: 'no-store' });
+          if (r.ok) {
+            const st = await r.json();
+            if (st.updateReady) {
+              showUpdateReadyBanner('v' + (st.readyVersion || ''), st.notes || '', 'windows');
+              if (manual) showToast(`✨ تم تحميل التحديث v${st.readyVersion} تلقائياً!`);
+            } else if (manual) {
+              const msg = st.error ? 'لا يوجد اتصال حالياً للتحقق من التحديثات' : `أنت تستخدم أحدث إصدار بالفعل (v${st.currentVersion || APP_VERSION}) ✓`;
+              setUpdateStatus(msg);
+              showToast(msg);
+            }
+            return;
+          }
+        } catch {}
+      }
+      // 3) Web / iPhone Safari PWA direct manifest check
+      if (location.protocol === 'file:') return;
+      try {
+        if (manual) setUpdateStatus('جاري التحقق من التحديثات...');
+        const r = await fetch(`${OTA_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error('http');
+        const remote = await r.json();
+        if (Number(remote.build || 0) > APP_BUILD) {
+          showUpdateReadyBanner('v' + (remote.version || ''), remote.notes || '', 'web');
+          if (manual) showToast(`✨ يتوفر تحديث جديد v${remote.version} — اضغط «تحديث الآن»!`);
+        } else if (manual) {
+          const msg = `أنت تستخدم أحدث إصدار بالفعل (v${APP_VERSION}) ✓`;
+          setUpdateStatus(msg);
+          showToast(msg);
+        }
+      } catch {
+        if (manual) {
+          setUpdateStatus('لا يوجد اتصال بالإنترنت حالياً للتحقق من التحديثات');
+          showToast('لا يوجد اتصال بالإنترنت حالياً');
+        }
+      }
+    }
+    async function applyAppUpdate() {
+      if (otaUpdateMode === 'android' && window.AndroidBridge && typeof window.AndroidBridge.applyUpdate === 'function') {
+        window.AndroidBridge.applyUpdate();
+        return;
+      }
+      if (otaUpdateMode === 'windows') {
+        location.reload();
+        return;
+      }
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(reg => reg.update()));
+        }
+      } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set('v', String(Date.now()));
+      location.replace(url.toString());
+    }
+    document.getElementById('btnCheckUpdateManual')?.addEventListener('click', () => checkForAppUpdate(true));
+    document.getElementById('btnApplyUpdateNow')?.addEventListener('click', applyAppUpdate);
+    window.addEventListener('online', () => setTimeout(() => checkForAppUpdate(false), 1200));
+
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
     renderAll();
+    setTimeout(() => checkForAppUpdate(false), 2500);
+    setInterval(() => checkForAppUpdate(false), 30 * 60 * 1000);
   })();
   </script>
 </body>
