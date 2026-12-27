@@ -1,9 +1,9 @@
 {
-  "version": "1.2.0",
-  "build": 3,
+  "version": "1.2.1",
+  "build": 4,
   "releasedAt": "2026-12-27",
-  "notes": "إضافة اختصار دائم باسم الإدارة على سطح المكتب وقائمة Start تلقائياً في نسخة ويندوز",
-  "indexSha256": "476f55df4af96b5e15704e654a3a219c174323463817b65f677e0fbb5dbd692d",
+  "notes": "Fix Windows Desktop shortcut via native COM IShellLinkW, synchronous startup, Explorer refresh, and diagnostic logging",
+  "indexSha256": "e773f35cb571e484022c036270e6367fa7f8cd66a0bd8bd64e0e573acb0845e9",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
