@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
-  "build": 2,
+  "version": "1.2.0",
+  "build": 3,
   "releasedAt": "2026-12-27",
-  "notes": "نظام التحديث التلقائي المباشر (OTA) لكل النسخ: الويب / آيفون / أندرويد / ويندوز",
-  "indexSha256": "d3372bd83cc31a359d10448dd9810e5619a2d9946aa53d991ef29af7bb9a1f83",
+  "notes": "إضافة اختصار دائم باسم الإدارة على سطح المكتب وقائمة Start تلقائياً في نسخة ويندوز",
+  "indexSha256": "476f55df4af96b5e15704e654a3a219c174323463817b65f677e0fbb5dbd692d",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
