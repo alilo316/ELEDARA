@@ -1,9 +1,9 @@
 {
-  "version": "1.2.1",
-  "build": 4,
+  "version": "1.3.0",
+  "build": 5,
   "releasedAt": "2026-12-27",
-  "notes": "Fix Windows Desktop shortcut via native COM IShellLinkW, synchronous startup, Explorer refresh, and diagnostic logging",
-  "indexSha256": "e773f35cb571e484022c036270e6367fa7f8cd66a0bd8bd64e0e573acb0845e9",
+  "notes": "One-time business category selection at first launch; permanently hides category dropdowns inside the app",
+  "indexSha256": "3409e14ed3935f46f0fde8e874bdd771cab18e6315acfdaee7018600a7aa60fa",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
