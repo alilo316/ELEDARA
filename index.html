@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>حِصَصي — إدارة الباقات والحصص وتنبيهات واتساب</title>
-  <meta name="description" content="برنامج عربي بسيط وسريع لمتابعة الباقات والحصص والاشتراكات مع خصم الحصة بضغطة واحدة وكارت عميل رقمي وتنبيهات واتساب فورية." />
+  <title>الإدارة — نظام إدارة الأعمال والباقات والتقارير</title>
+  <meta name="description" content="برنامج عربي احترافي لإدارة الأنشطة والباقات والعملاء والمصروفات والتقارير المالية وبيانات الدفع وتنبيهات واتساب." />
   <meta name="theme-color" content="#0b254a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="حِصَصي" />
+  <meta name="apple-mobile-web-app-title" content="الإدارة" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b254a' stroke='%23e8c14a' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f0c954' font-family='Cairo,Arial,sans-serif' font-size='35' font-weight='800'%3E%D8%AD%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b254a' stroke='%23e8c14a' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f0c954' font-family='Cairo,Arial,sans-serif' font-size='35' font-weight='800'%3E%D8%A5%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -587,12 +587,18 @@
 
     @media print {
       body { background: #ffffff !important; color: #111827 !important; }
-      .app-header, #toastHost, #confettiCanvas, .no-print, .modal-backdrop, #view-clients, #view-today, #view-payments, #view-templates, #view-settings, #reportsProLock { display: none !important; }
+      .app-header, #toastHost, #confettiCanvas, .no-print, .modal-backdrop, #view-clients, #view-today, #view-payments, #view-templates, #view-settings { display: none !important; }
       main.container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       #view-reports { display: flex !important; }
+      body.pro-locked #reportsContentWrap { display: none !important; }
+      body.pro-locked #reportsProLock { display: block !important; background: #ffffff !important; color: #111827 !important; border: 2px solid #0d2b52 !important; box-shadow: none !important; }
+      body.pro-locked #reportsProLock .pro-chip,
+      body.pro-locked #reportsProLock .section-desc { color: #374151 !important; border-color: #d1d5db !important; background: #f8fafc !important; }
+      body.pro-locked #reportsProLock button { display: none !important; }
+      body:not(.pro-locked) #reportsProLock { display: none !important; }
       .print-only { display: block !important; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #0d2b52; }
       .card, .kpi-card-static, .debtor-row { box-shadow: none !important; border-color: #d1d5db !important; background: #ffffff !important; color: #111827 !important; break-inside: avoid; }
-      .trial-strip, #activationGate, .no-print { display: none !important; }
+      .trial-strip, #activationGate { display: none !important; }
       .app-footer { display: block !important; border-top: 1px solid #d1d5db !important; margin-top: 18px !important; background: #ffffff !important; color: #111827 !important; }
     }
 
@@ -666,6 +672,71 @@
       background: var(--surface-alt); border: 1px solid var(--border);
       display: flex; align-items: center; gap: 8px;
     }
+    .pro-chip.is-open {
+      background: var(--success-bg); border-color: var(--success-border); color: var(--success);
+    }
+    .pro-chip.is-locked {
+      background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold);
+    }
+    html[data-theme="light"] .pro-chip.is-locked { color: #92400e; }
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--bg-gradient);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%; max-width: 460px;
+      background: var(--surface); border: 1.5px solid var(--gold-border);
+      border-radius: 24px; padding: 24px 22px; box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(14px);
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 4px; border-radius: 12px; background: var(--surface-alt);
+      border: 1px solid var(--border); margin: 14px 0 16px;
+    }
+    .auth-tab {
+      border: none; border-radius: 9px; padding: 9px 10px;
+      font-family: inherit; font-size: 12.5px; font-weight: 800;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #f7d66c 0%, #e8c14a 60%, #cfa025 100%);
+      color: #071630; box-shadow: var(--shadow-sm);
+    }
+    .pw-wrap { position: relative; }
+    .pw-eye {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); font-size: 15px;
+      cursor: pointer; padding: 4px 6px;
+    }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: var(--surface-alt); border: 1px solid var(--gold-border); color: var(--text);
+      white-space: nowrap;
+    }
+    .perms-grid {
+      display: grid; grid-template-columns: 1fr; gap: 7px;
+      max-height: 280px; overflow-y: auto; padding: 2px;
+    }
+    @media (min-width: 560px) { .perms-grid { grid-template-columns: 1fr 1fr; } }
+    .perm-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .perm-item input { width: 16px; height: 16px; accent-color: var(--gold); flex-shrink: 0; }
+    .user-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .dev-copy-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 12px; background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
     .device-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -708,6 +779,90 @@
       background: linear-gradient(135deg, #0c5f34 0%, #107c41 100%); color: #ffffff; border-color: rgba(232, 193, 74, 0.35);
     }
     .btn-excel:hover { filter: brightness(1.08); }
+
+    /* Standalone Payment Details Card */
+    .pay-details-card {
+      border: 1.5px solid var(--gold-border);
+      background: linear-gradient(160deg, rgba(9, 25, 54, 0.94) 0%, rgba(16, 48, 92, 0.88) 100%);
+      box-shadow: var(--shadow-md);
+    }
+    html[data-theme="light"] .pay-details-card {
+      background: linear-gradient(160deg, #ffffff 0%, #eef5fc 100%);
+    }
+    .pay-accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .pay-acc-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      transition: transform 0.14s ease, border-color 0.15s ease;
+      position: relative;
+    }
+    .pay-acc-card:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .pay-acc-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pay-logo-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .pay-acc-provider {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .pay-acc-note {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .pay-acc-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--bg) 52%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+      text-align: center;
+    }
+    html[data-theme="light"] .pay-acc-info { background: #f8fbff; }
+    .pay-acc-number {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      user-select: all;
+      word-break: break-all;
+    }
+    .pay-acc-holder {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .pay-acc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -717,10 +872,10 @@
     <div class="container">
       <div class="header-top">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">ح</div>
+          <div class="brand-mark" aria-hidden="true">إ</div>
           <div class="min-w-0">
             <div class="brand-title-row">
-              <h1 id="headerBrandName" class="truncate">حِصَصي</h1>
+              <h1 id="headerBrandName" class="truncate">الإدارة</h1>
               <span id="headerNicheBadge" class="badge badge-primary badge-niche"></span>
             </div>
             <p id="headerTodayLine" class="brand-date truncate"></p>
@@ -737,6 +892,8 @@
             <option value="music">دروس موسيقى / رسم / فنون</option>
             <option value="consulting">استشارات / كوتشينج</option>
           </select>
+          <span id="headerUserPill" class="user-pill hidden"></span>
+          <button id="btnLogout" type="button" class="icon-btn hidden" title="تسجيل الخروج" aria-label="تسجيل الخروج" style="width:auto;padding:0 10px;font-size:12px;font-weight:800">خروج</button>
           <button id="themeToggleBtn" type="button" class="icon-btn" title="تبديل المظهر الفاتح / الداكن" aria-label="تبديل المظهر">🌙</button>
           <button id="btnAddClientTop" type="button" class="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
@@ -765,18 +922,17 @@
         </nav>
       </div>
     </div>
-  </header>
-
-  <!-- 7-Day Trial Status Strip -->
-  <div id="trialStrip" class="trial-strip hidden no-print">
-    <div class="container trial-strip-inner">
-      <div style="display:flex;align-items:center;gap:8px;font-weight:700">
-        <span id="trialStripIcon">⏳</span>
-        <span id="trialStripText">نسخة تجريبية • متبقي 7 أيام</span>
+    <!-- Persistent Trial Status Strip (pinned under tabs until permanent code activation) -->
+    <div id="trialStrip" class="trial-strip hidden no-print">
+      <div class="container trial-strip-inner">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:700">
+          <span id="trialStripIcon">⏳</span>
+          <span id="trialStripText">نسخة تجريبية في انتظار الترقية للنسخة المدفوعة • كامل المميزات مفتوحة</span>
+        </div>
+        <button id="btnOpenActivateNow" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0">🔑 ترقية للنسخة المدفوعة</button>
       </div>
-      <button id="btnOpenActivateNow" type="button" class="btn btn-primary btn-sm">تفعيل النسخة الدائمة</button>
     </div>
-  </div>
+  </header>
 
   <main class="container">
     <!-- CLIENTS VIEW -->
@@ -886,6 +1042,21 @@
 
     <!-- PAYMENTS & PACKAGES -->
     <section id="view-payments" class="stack hidden">
+      <!-- Standalone Dedicated Card: بيانات الدفع فقط -->
+      <div id="paymentAccountsCard" class="card pay-details-card stack" style="gap:14px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <h2 class="section-title" style="font-size:17px;color:var(--primary)">💳 بيانات الدفع</h2>
+            <p class="section-desc">أرقام وحسابات التحويل المعتمدة فقط (أضف أكثر من رقم فودافون كاش أو إنستاباي أو أورانج كاش أو اتصالات كاش).</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="btnCopyAllPayAccounts" type="button" class="btn btn-outline btn-sm hidden">📋 نسخ الكل</button>
+            <button id="btnAddPayAccount" type="button" class="btn btn-primary btn-sm">+ إضافة وسيلة دفع</button>
+          </div>
+        </div>
+        <div id="payAccountsGrid" class="pay-accounts-grid"></div>
+      </div>
+
       <div class="grid-fin">
         <div class="card stack" style="gap:12px">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
@@ -893,7 +1064,7 @@
               <h2 class="section-title">ملخص التحصيل حسب طريقة الدفع</h2>
               <p class="section-desc">توزيع المدفوعات المسجّلة فعلياً مقابل المبالغ المتبقية</p>
             </div>
-            <button id="btnExportPaymentsCsv" type="button" class="btn btn-outline btn-sm">تصدير إكسل (CSV)</button>
+            <button id="btnExportPaymentsCsv" type="button" class="btn btn-excel btn-sm">📊 تصدير Excel (.xlsx RTL) <span id="csvPaymentsLockTag" class="badge badge-warning" style="font-size:10px;padding:0 5px">Pro</span></button>
           </div>
           <div id="paymentChartBox" class="stack" style="gap:12px"></div>
         </div>
@@ -930,10 +1101,13 @@
           <h2 class="section-title">سجل المدفوعات</h2>
           <select id="paymentMethodFilter" class="select" style="width:auto;font-size:12px;font-weight:700;padding:6px 10px">
             <option value="all">كل طرق الدفع</option>
-            <option value="إنستاباي">إنستاباي</option>
             <option value="فودافون كاش">فودافون كاش</option>
-            <option value="كاش">كاش</option>
+            <option value="إنستاباي">إنستاباي</option>
+            <option value="أورانج كاش">أورانج كاش</option>
+            <option value="اتصالات كاش">اتصالات كاش</option>
+            <option value="WE Pay">WE Pay</option>
             <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="كاش">كاش</option>
           </select>
         </div>
         <div class="table-wrap">
@@ -950,34 +1124,12 @@
 
     <!-- REPORTS & EXPENSES -->
     <section id="view-reports" class="stack hidden">
-      <!-- Pro Lock Teaser (shown during 7-day trial until paid activation) -->
-      <div id="reportsProLock" class="pro-lock-card hidden no-print">
-        <div class="pro-lock-emblem" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </div>
-        <span class="badge badge-warning" style="margin-bottom:10px">⭐ ميزة النسخة المدفوعة (Pro)</span>
-        <h2 style="margin:6px 0 8px;font-size:21px;font-weight:800">التقارير المالية والمصروفات وصافي الربح</h2>
-        <p class="section-desc" style="max-width:560px;margin:0 auto;font-size:13px;line-height:1.8">
-          برنامجك يعمل الآن بالكامل في الفترة التجريبية المجانية (العملاء، جدول اليوم، الحضور، التحصيل، وقوالب واتساب).<br />
-          فعّل النسخة الدائمة لفتح التقارير المالية المتقدمة وباقي المميزات الاحترافية:
-        </p>
-        <div class="pro-chip-list">
-          <div class="pro-chip">📈 <span>صافي الربح والخسائر وهامش الربح (P&amp;L)</span></div>
-          <div class="pro-chip">📉 <span>مقارنة التحصيل بالمصروفات (آخر 6 شهور)</span></div>
-          <div class="pro-chip">🍩 <span>تحليل الرواتب والإيجار والفواتير والإعلانات</span></div>
-          <div class="pro-chip">📊 <span>تصدير Excel حقيقي (.xlsx) RTL للطباعة</span></div>
-          <div class="pro-chip">💳 <span>إنشاء وتحميل كارت العميل الرقمي PNG</span></div>
-          <div class="pro-chip">💬 <span>ملخص التقرير المالي الجاهز لواتساب</span></div>
-        </div>
-        <button id="btnUnlockFromReports" type="button" class="btn btn-primary" style="padding:12px 26px;font-size:14px">🔓 تفعيل النسخة الدائمة الآن</button>
-      </div>
-
       <div id="reportsContentWrap" class="stack">
       <!-- Print-only Header -->
       <div class="print-only">
         <div style="display:flex;align-items:center;justify-content:space-between">
           <div>
-            <h1 id="printReportBrand" style="margin:0;font-size:20px;font-weight:800;color:#0d2b52">حِصَصي</h1>
+            <h1 id="printReportBrand" style="margin:0;font-size:20px;font-weight:800;color:#0d2b52">الإدارة</h1>
             <p style="margin:2px 0 0;font-size:13px;color:#4b5563">التقرير المالي الشامل — التحصيل، المتبقي، المصروفات، الرواتب، الإيجار وصافي الربح</p>
           </div>
           <div style="text-align:left;font-size:12px;color:#374151">
@@ -1002,10 +1154,10 @@
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex-shrink:0">
           <button id="btnAddExpense" type="button" class="btn btn-primary btn-sm">+ تسجيل مصروف</button>
           <button id="btnCopyRecurring" type="button" class="btn btn-outline btn-sm" title="نسخ الإيجار والرواتب والفواتير الثابتة للشهر المحدد">↻ نسخ الثوابت</button>
-          <button id="btnReportWa" type="button" class="btn btn-wa btn-sm">ملخص واتساب</button>
-          <button id="btnExportReportXlsx" type="button" class="btn btn-excel btn-sm">📊 Excel للطباعة (RTL)</button>
-          <button id="btnExportReportCsv" type="button" class="btn btn-outline btn-sm">CSV</button>
-          <button id="btnPrintReport" type="button" class="btn btn-outline btn-sm">طباعة / PDF</button>
+          <button id="btnReportWa" type="button" class="btn btn-wa btn-sm">ملخص واتساب <span class="pro-lock-tag" style="font-size:10px;opacity:0.95">🔒</span></button>
+          <button id="btnExportReportXlsx" type="button" class="btn btn-excel btn-sm">📊 Excel للطباعة (RTL) <span class="pro-lock-tag" style="font-size:10px;opacity:0.95">🔒</span></button>
+          <button id="btnExportReportCsv" type="button" class="btn btn-outline btn-sm">CSV <span class="pro-lock-tag" style="font-size:10px;opacity:0.9">🔒</span></button>
+          <button id="btnPrintReport" type="button" class="btn btn-outline btn-sm">طباعة / PDF <span class="pro-lock-tag" style="font-size:10px;opacity:0.9">🔒</span></button>
         </div>
       </div>
 
@@ -1131,6 +1283,19 @@
         </div>
         <div id="expensesEmpty" class="hidden" style="text-align:center;padding:20px;font-size:12px;color:var(--muted)">لا توجد مصروفات مسجلة في هذه الفترة — اضغط «+ تسجيل مصروف».</div>
       </div>
+      </div>
+
+      <!-- Paid Features Gate Card (shown below open analytics in trial; replaces content in @media print while locked) -->
+      <div id="reportsProLock" class="pro-lock-card hidden no-print">
+        <div class="pro-lock-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <span class="badge badge-warning" style="margin-bottom:10px">⏳ انتهت الفترة التجريبية (7 أيام)</span>
+        <h2 style="margin:6px 0 8px;font-size:19px;font-weight:800">يرجى تفعيل النسخة المدفوعة الكاملة للاستمرار</h2>
+        <p class="section-desc" style="max-width:600px;margin:0 auto;font-size:13px;line-height:1.8">
+          انتهت مدة الـ 7 أيام التجريبية. أرسل معرّف جهازك للمالك للحصول على كود التفعيل المخصص لجهازك وفتح البرنامج بالكامل فوراً.
+        </p>
+        <button id="btnUnlockFromReports" type="button" class="btn btn-primary" style="padding:12px 26px;font-size:14px;margin-top:12px">🔑 إدخال كود التفعيل</button>
       </div>
     </section>
 
@@ -1264,8 +1429,8 @@
             <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
           <button id="btnExportClientsCsv" type="button" class="setting-tile">
-            <div style="font-size:13px;font-weight:800">تصدير العملاء إلى إكسل <span id="csvClientsLockTag" class="badge badge-warning" style="font-size:10px;padding:0 5px">Pro</span></div>
-            <div class="section-desc">CSV داعم للعربي بالكامل</div>
+            <div style="font-size:13px;font-weight:800">📊 تصدير العملاء إلى Excel <span id="csvClientsLockTag" class="badge badge-warning" style="font-size:10px;padding:0 5px">Pro</span></div>
+            <div class="section-desc">ملف .xlsx RTL منسّق وجاهز للطباعة</div>
           </button>
           <button id="btnLoadNicheDemo" type="button" class="setting-tile">
             <div style="font-size:13px;font-weight:800">تحميل بيانات تجريبية</div>
@@ -1280,8 +1445,20 @@
           <button id="btnClearAllData" type="button" class="btn btn-danger-soft btn-sm">دخول المالك والتفريغ</button>
         </div>
         <div class="badge-primary" style="padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.7">
-          <strong>ملاحظة أمان مهمة:</strong> احتفظ بملف <strong>LOSHABACK.json</strong> أسبوعياً. في حال استعادته على جهاز آخر سيتم تحميل البيانات بأمان لكن سيُطلب كود تفعيل جديد لذلك الجهاز.
+          <strong>ملاحظة أمان مهمة:</strong> احتفظ بملف <strong>LOSHABACK.json</strong> أسبوعياً. في حال استعادته على جهاز آخر سيتم تحميل البيانات بأمان لكن سيُطلب كود تفعيل جديد مخصص لذلك الجهاز.
         </div>
+      </div>
+
+      <!-- MULTI-USER & PERMISSIONS CARD (Admin Only) -->
+      <div id="usersManageCard" class="card stack" style="gap:14px;grid-column:1 / -1">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <h2 class="section-title">👥 إدارة المستخدمين والصلاحيات (سكرتيرة / موظف)</h2>
+            <p class="section-desc">أنشئ حسابات لموظفيك وحدد بالضبط الصفحات والعمليات المسموح بها أو المقفولة لكل مستخدم.</p>
+          </div>
+          <button id="btnAddUser" type="button" class="btn btn-primary btn-sm">+ إضافة مستخدم جديد</button>
+        </div>
+        <div id="usersListBox" class="stack" style="gap:9px"></div>
       </div>
     </section>
   </main>
@@ -1402,7 +1579,7 @@
         <input type="hidden" id="pfClientId" />
         <div id="pfSummary" class="progress-box" style="font-size:12px"></div>
         <div><label class="lbl" for="pfAmount">المبلغ المدفوع</label><input id="pfAmount" type="number" min="1" required class="field field-alt tabular" /></div>
-        <div><label class="lbl" for="pfMethod">طريقة الدفع</label><select id="pfMethod" class="select field-alt"><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="كاش">كاش</option><option value="تحويل بنكي">تحويل بنكي</option></select></div>
+        <div><label class="lbl" for="pfMethod">طريقة الدفع</label><select id="pfMethod" class="select field-alt"><option value="فودافون كاش">فودافون كاش</option><option value="إنستاباي">إنستاباي</option><option value="أورانج كاش">أورانج كاش</option><option value="اتصالات كاش">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="تحويل بنكي">تحويل بنكي</option><option value="كاش">كاش</option></select></div>
         <div><label class="lbl" for="pfNote">ملاحظة</label><input id="pfNote" type="text" class="field field-alt" /></div>
         <div class="modal-foot">
           <button data-close-modal="payModal" type="button" class="btn btn-outline">إلغاء</button>
@@ -1489,9 +1666,12 @@
             <label class="lbl" for="efMethod">طريقة الدفع</label>
             <select id="efMethod" class="select field-alt">
               <option value="كاش">كاش</option>
-              <option value="تحويل بنكي">تحويل بنكي</option>
-              <option value="إنستاباي">إنستاباي</option>
               <option value="فودافون كاش">فودافون كاش</option>
+              <option value="إنستاباي">إنستاباي</option>
+              <option value="أورانج كاش">أورانج كاش</option>
+              <option value="اتصالات كاش">اتصالات كاش</option>
+              <option value="WE Pay">WE Pay</option>
+              <option value="تحويل بنكي">تحويل بنكي</option>
             </select>
           </div>
         </div>
@@ -1524,19 +1704,295 @@
 
   <!-- شاشة الدخول ملغاة بالكامل حالياً لحين تحديد طريقة عملها أثناء التطوير -->
 
+  <!-- MODAL: ADD / EDIT PAYMENT ACCOUNT (بيانات الدفع) -->
+  <div id="payMethodModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="payMethodModalTitle">إضافة وسيلة دفع</h3>
+        <button data-close-modal="payMethodModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <form id="payMethodForm" class="modal-body">
+        <input type="hidden" id="pmId" />
+        <div>
+          <label class="lbl" for="pmProvider">نوع المحفظة / الحساب</label>
+          <select id="pmProvider" class="select field-alt">
+            <option value="vodafone">فودافون كاش (Vodafone Cash)</option>
+            <option value="instapay">إنستاباي (InstaPay)</option>
+            <option value="orange">أورانج كاش (Orange Cash)</option>
+            <option value="etisalat">اتصالات كاش (e&amp; Cash)</option>
+            <option value="wepay">وي باي (WE Pay)</option>
+            <option value="bank">تحويل بنكي (Bank Transfer)</option>
+            <option value="other">وسيلة أخرى</option>
+          </select>
+        </div>
+        <div id="pmCustomLabelWrap" class="hidden">
+          <label class="lbl" for="pmCustomLabel">اسم وسيلة الدفع</label>
+          <input id="pmCustomLabel" type="text" placeholder="مثال: محفظة بنك مصر" class="field field-alt" />
+        </div>
+        <div>
+          <label id="pmNumberLabel" class="lbl" for="pmNumber">رقم المحفظة / الموبايل</label>
+          <input id="pmNumber" type="text" required dir="ltr" placeholder="010XXXXXXXX" class="field field-alt tabular" style="text-align:center;font-weight:800;font-size:15px" />
+        </div>
+        <div>
+          <label id="pmHolderLabel" class="lbl" for="pmHolder">اسم صاحب الحساب (اختياري)</label>
+          <input id="pmHolder" type="text" placeholder="مثال: محمد علي أو @username" class="field field-alt" />
+        </div>
+        <div>
+          <label class="lbl" for="pmNote">ملاحظة / وصف مختصر (اختياري)</label>
+          <input id="pmNote" type="text" placeholder="مثال: الرقم الرئيسي للتحويل" class="field field-alt" />
+        </div>
+        <div class="modal-foot">
+          <button data-close-modal="payMethodModal" type="button" class="btn btn-outline">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ وسيلة الدفع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN OVERLAY (Shown until authenticated; Owner Force Open works with blank username) -->
+  <div id="loginOverlay" class="auth-overlay hidden no-print">
+    <div class="auth-card">
+      <div style="text-align:center">
+        <div class="gate-emblem" aria-hidden="true" style="font-size:26px;font-weight:800">إ</div>
+        <h2 style="margin:0;font-size:21px;font-weight:800">تطبيق الإدارة</h2>
+        <p class="section-desc" style="margin:4px 0 0;font-size:12.5px">سجّل دخولك أو ابدأ نسختك التجريبية الكاملة لمدة 7 أيام</p>
+      </div>
+
+      <div id="authTabsBar" class="auth-tabs hidden" role="tablist">
+        <button id="authTabLogin" type="button" class="auth-tab active">تسجيل الدخول</button>
+        <button id="authTabSignup" type="button" class="auth-tab">عميل جديد (تجربة 7 أيام)</button>
+      </div>
+
+      <form id="loginForm" class="stack" style="gap:12px">
+        <div>
+          <label class="lbl" for="loginUserInput">رقم الموبايل / اسم المستخدم</label>
+          <input id="loginUserInput" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="مثال: 010... أو اسم المستخدم" class="field field-alt" style="text-align:center;font-weight:700" />
+        </div>
+        <div>
+          <label class="lbl" for="loginPassInput">كلمة المرور</label>
+          <div class="pw-wrap">
+            <input id="loginPassInput" type="password" required dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="••••••••" class="field field-alt" style="text-align:center;font-weight:700;padding-left:38px" />
+            <button id="btnToggleLoginPw" type="button" class="pw-eye" aria-label="إظهار أو إخفاء كلمة المرور">👁</button>
+          </div>
+        </div>
+        <div id="loginErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;text-align:center"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px">دخول للبرنامج</button>
+        <div id="loginNoUsersHint" class="badge badge-warning hidden" style="justify-content:center;padding:9px 12px;border-radius:12px;text-align:center;font-size:12px;line-height:1.6;white-space:normal">
+          🔑 للدخول لأول مرة — اسم المستخدم: <strong dir="ltr" style="margin:0 3px">user</strong> • كلمة المرور: <strong dir="ltr" style="margin:0 3px">123</strong><br />سيُطلب منك تغييرهما فور فتح التطبيق.
+        </div>
+      </form>
+
+      <form id="signupForm" class="stack hidden" style="gap:11px">
+        <div>
+          <label class="lbl" for="suBusinessName">اسم النشاط / صاحب الحساب</label>
+          <input id="suBusinessName" type="text" required placeholder="مثال: مستر أحمد — أكاديمية النخبة" class="field field-alt" />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="suPhone">رقم الموبايل (11 رقم)</label>
+            <input id="suPhone" type="tel" required dir="ltr" placeholder="01012345678" class="field field-alt tabular" style="text-align:center" />
+          </div>
+          <div>
+            <label class="lbl" for="suNiche">نوع النشاط</label>
+            <select id="suNiche" class="select field-alt" style="width:100%">
+              <option value="tutor">مدرس خصوصي / سنتر</option>
+              <option value="trainer">مدرب شخصي (PT) / جيم</option>
+              <option value="clinic">عيادة / علاج طبيعي / تغذية</option>
+              <option value="academy">أكاديمية / كورسات وتدريب</option>
+              <option value="beauty">مركز تجميل / سبا / عناية</option>
+              <option value="swimming">أكاديمية سباحة / رياضات</option>
+              <option value="music">دروس موسيقى / رسم / فنون</option>
+              <option value="consulting">استشارات / كوتشينج</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="suPass">كلمة مرور حساب المدير (4 أحرف على الأقل)</label>
+          <input id="suPass" type="password" required minlength="4" dir="ltr" autocomplete="new-password" placeholder="••••••" class="field field-alt" style="text-align:center;font-weight:700" />
+        </div>
+        <div id="signupErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;text-align:center"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:14px">✨ إنشاء الحساب وبدء التجربة الكاملة (7 أيام)</button>
+      </form>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px">
+        <span class="muted">معرّف الجهاز:</span>
+        <span id="loginDeviceId" class="device-pill" dir="ltr">DEV-—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANDATORY FIRST-LOGIN CREDENTIAL CHANGE (Cannot be skipped/closed until user changes default user/123) -->
+  <div id="forceChangeCredsModal" class="auth-overlay hidden no-print" style="z-index:210">
+    <div class="auth-card" style="max-width:450px">
+      <div style="text-align:center;margin-bottom:14px">
+        <div class="gate-emblem" aria-hidden="true">🔐</div>
+        <span class="badge badge-warning" style="margin-bottom:8px">خطوة أمان إلزامية لأول مرة</span>
+        <h2 style="margin:4px 0 6px;font-size:19px;font-weight:800">غيّر اسم المستخدم وكلمة المرور</h2>
+        <p class="section-desc" style="margin:0;font-size:12.5px;line-height:1.7">لحماية بيانات نشاطك، اختر اسم مستخدم (أو رقم موبايلك) وكلمة مرور خاصة بك بدلاً من البيانات الافتراضية.</p>
+      </div>
+      <form id="forceChangeCredsForm" class="stack" style="gap:11px">
+        <div>
+          <label class="lbl" for="fcName">اسم النشاط / صاحب الحساب</label>
+          <input id="fcName" type="text" required placeholder="مثال: مستر أحمد — أكاديمية النخبة" class="field field-alt" />
+        </div>
+        <div>
+          <label class="lbl" for="fcUsername">اسم المستخدم الجديد (أو رقم موبايلك)</label>
+          <input id="fcUsername" type="text" required minlength="3" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="مثال: 01012345678 أو ahmed" class="field field-alt" style="text-align:center;font-weight:700" />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="fcPass">كلمة المرور الجديدة</label>
+            <input id="fcPass" type="password" required minlength="4" dir="ltr" autocomplete="new-password" placeholder="4 أحرف على الأقل" class="field field-alt" style="text-align:center;font-weight:700" />
+          </div>
+          <div>
+            <label class="lbl" for="fcPassConfirm">تأكيد كلمة المرور</label>
+            <input id="fcPassConfirm" type="password" required minlength="4" dir="ltr" autocomplete="new-password" placeholder="أعد الكتابة" class="field field-alt" style="text-align:center;font-weight:700" />
+          </div>
+        </div>
+        <div id="fcErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;text-align:center;line-height:1.5"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px">✅ حفظ والبدء في استخدام التطبيق</button>
+      </form>
+      <div style="text-align:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <button id="btnFcLogout" type="button" class="owner-link-btn">تسجيل خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANDATORY UPGRADE GATE (Auto-shown ONLY when 7-day trial expires without signed license) -->
+  <div id="expiredUpgradeGate" class="auth-overlay hidden no-print" style="z-index:180">
+    <div class="auth-card" style="max-width:480px;text-align:center">
+      <div class="gate-emblem" aria-hidden="true">🔒</div>
+      <span class="badge badge-warning" style="margin-bottom:8px">⏳ انتهت مدة التجربة (7 أيام)</span>
+      <h2 style="margin:4px 0 8px;font-size:20px;font-weight:800">ترقية إلى النسخة المدفوعة الكاملة</h2>
+      <p class="section-desc" style="font-size:13px;line-height:1.7;margin:0 0 14px">
+        شكراً لتجربة برنامج <strong>الإدارة</strong>! انتهت فترة الـ 7 أيام التجريبية. كل بياناتك محفوظة بأمان — أرسل معرّف جهازك للمالك لاستلام كود التفعيل المخصص لجهازك فقط.
+      </p>
+      <div class="dev-copy-box" style="margin-bottom:12px">
+        <div style="text-align:right">
+          <div class="kpi-label">معرّف جهازك الخاص</div>
+          <strong id="expDeviceIdText" dir="ltr" class="tabular" style="font-size:15px;color:#bae6fd">DEV-—</strong>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button id="btnExpCopyDev" type="button" class="btn btn-outline btn-sm">📋 نسخ</button>
+          <a id="btnExpRequestWa" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm hidden">💬 طلب الكود</a>
+        </div>
+      </div>
+      <form id="expiredActivateForm" class="stack" style="gap:10px;text-align:right">
+        <div>
+          <label class="lbl" for="expCodeInput">كود التفعيل الموقّع (خاص بهذا الجهاز)</label>
+          <textarea id="expCodeInput" rows="2" required dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="EL1-..." class="textarea field-alt" style="font-family:ui-monospace,monospace;font-size:12.5px;text-align:center;word-break:break-all"></textarea>
+        </div>
+        <div id="expActErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;text-align:center;line-height:1.5"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:14.5px">🔓 تفعيل النسخة المدفوعة الآن</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <button id="btnExpLogout" type="button" class="owner-link-btn">تسجيل خروج</button>
+        <button id="btnExpOwnerOpen" type="button" class="owner-link-btn">🔒 دخول المالك</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PER-DEVICE ACTIVATION (Opened from trial strip or Settings) -->
+  <div id="codeActivateModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:460px">
+      <div class="modal-head">
+        <h3>🔑 تفعيل / ترقية للنسخة المدفوعة</h3>
+        <button data-close-modal="codeActivateModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <form id="codeActivateForm" class="modal-body">
+        <p class="section-desc" style="font-size:12.5px;line-height:1.7">أرسل معرّف جهازك التالي للمالك عبر واتساب لاستلام كود تفعيل موقّع رقمياً ومربوط بجهازك فقط (لا يعمل على أي جهاز آخر).</p>
+        <div class="dev-copy-box">
+          <div>
+            <div class="kpi-label">معرّف جهازك</div>
+            <strong id="actModalDevId" dir="ltr" class="tabular" style="font-size:15px;color:#bae6fd">DEV-—</strong>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button id="btnActCopyDev" type="button" class="btn btn-outline btn-sm">📋 نسخ</button>
+            <a id="btnActRequestWa" href="#" target="_blank" rel="noopener" class="btn btn-wa btn-sm hidden">💬 طلب الكود</a>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="actOnlyCodeInput">كود التفعيل المرسل إليك</label>
+          <textarea id="actOnlyCodeInput" rows="2" required dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="EL1-..." class="textarea field-alt" style="font-family:ui-monospace,monospace;font-size:12.5px;text-align:center;word-break:break-all"></textarea>
+        </div>
+        <div id="actOnlyErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;line-height:1.6;text-align:center"></div>
+        <div class="modal-foot">
+          <button data-close-modal="codeActivateModal" type="button" class="btn btn-outline">إغلاق</button>
+          <button type="submit" class="btn btn-primary">تفعيل النسخة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT USER & STAFF PERMISSIONS -->
+  <div id="userFormModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3 id="userFormTitle">إضافة مستخدم جديد</h3>
+        <button data-close-modal="userFormModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <form id="userForm" class="modal-body">
+        <input id="ufId" type="hidden" />
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="ufName">الاسم بالكامل</label>
+            <input id="ufName" type="text" required placeholder="مثال: سارة محمد" class="field field-alt" />
+          </div>
+          <div>
+            <label class="lbl" for="ufUsername">اسم الدخول / رقم الهاتف</label>
+            <input id="ufUsername" type="text" required dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="sara أو 010..." class="field field-alt" style="text-align:center" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="ufPass">كلمة المرور <span id="ufPassHint" class="muted" style="font-size:11px">(4 أحرف على الأقل)</span></label>
+            <input id="ufPass" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••" class="field field-alt" style="text-align:center" />
+          </div>
+          <div>
+            <label class="lbl" for="ufRole">الدور</label>
+            <select id="ufRole" class="select field-alt" style="width:100%">
+              <option value="staff">موظف / سكرتيرة (صلاحيات محددة)</option>
+              <option value="admin">مدير (كامل الصلاحيات)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+            <span class="lbl" style="margin:0">تحديد الصلاحيات المسموح بها:</span>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">
+              <button data-preset-perm="secretary" type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px">👩‍💼 سكرتيرة</button>
+              <button data-preset-perm="accountant" type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px">💰 محاسب</button>
+              <button data-preset-perm="viewer" type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px">👀 مشاهدة فقط</button>
+            </div>
+          </div>
+          <div id="ufPermsGrid" class="perms-grid"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+          <input id="ufActive" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--primary)" />
+          <span>الحساب نشط ويمكنه تسجيل الدخول</span>
+        </label>
+        <div id="ufErr" class="badge badge-error hidden" style="justify-content:center;padding:8px;border-radius:10px;text-align:center"></div>
+        <div class="modal-foot">
+          <button data-close-modal="userFormModal" type="button" class="btn btn-outline">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المستخدم</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: OWNER CONTROL PANEL (Protected by Owner Code) -->
   <div id="ownerModal" class="modal-backdrop hidden">
     <div class="modal-box modal-md">
       <div class="modal-head">
-        <h3>🔒 لوحة المالك وإدارة الترخيص</h3>
+        <h3>🔒 لوحة المالك والإدارة</h3>
         <button data-close-modal="ownerModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
       </div>
       <!-- Step 1: Locked Login -->
       <form id="ownerLoginForm" class="modal-body">
-        <p class="section-desc">هذه اللوحة مخصصة للمالك فقط لتوليد أكواد التفعيل، إدارة قواعد أرقام الهواتف، حفظ نسخة LOSHABACK، وتفريغ البيانات.</p>
+        <p class="section-desc">هذه اللوحة مخصصة للمالك فقط لإدارة قواعد أرقام الهواتف، حفظ نسخة LOSHABACK، وتفريغ البيانات.</p>
         <div>
           <label class="lbl" for="ownerPinInput">كود المالك السري</label>
-          <input id="ownerPinInput" type="password" required dir="ltr" placeholder="••••••" class="field field-alt tabular" style="text-align:center;font-size:16px;letter-spacing:0.12em" />
+          <input id="ownerPinInput" type="password" required dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="••••••" class="field field-alt tabular" style="text-align:center;font-size:16px;letter-spacing:0.12em" />
         </div>
         <div id="ownerPinErr" class="badge badge-error hidden" style="justify-content:center;padding:7px;border-radius:9px">كود المالك غير صحيح</div>
         <div class="modal-foot">
@@ -1548,7 +2004,7 @@
       <div id="ownerPanelBody" class="modal-body hidden">
         <div class="progress-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <div>
-            <div class="kpi-label">حالة الترخيص • معرّف الجهاز</div>
+            <div class="kpi-label">حالة النظام • معرّف الجهاز</div>
             <strong id="ownerLicStatusText"></strong>
             <div id="ownerDeviceIdText" class="device-pill" dir="ltr" style="margin-top:4px">DEV-—</div>
           </div>
@@ -1558,53 +2014,35 @@
         <div class="form-row-2">
           <button id="btnOwnerExportBackup" type="button" class="btn btn-outline btn-sm" style="border-color:var(--gold-border)">💾 حفظ LOSHABACK.json</button>
           <button id="btnOwnerLoadDemo" type="button" class="btn btn-outline btn-sm">📋 تحميل بيانات تجريبية</button>
-          <button id="btnOwnerSimExpire" type="button" class="btn btn-outline btn-sm" style="border-color:var(--warning);color:var(--warning)">🔒 معاينة التجربة (قفل 3 مميزات)</button>
-          <button id="btnOwnerForceActivate" type="button" class="btn btn-primary btn-sm">✅ تفعيل دائم فوري</button>
-        </div>
-
-        <!-- Activation Code Generator (88 × N + IM) -->
-        <div class="progress-box stack" style="gap:10px;border-color:var(--gold-border)">
-          <div>
-            <strong style="font-size:13px">مولّد كود التفعيل (88 × أي رقم + IM)</strong>
-            <div class="section-desc">اكتب أي رقم من خيالك وسيحسب البرنامج الناتج × 88 متبوعاً بـ IM</div>
-          </div>
-          <div class="form-row-2">
-            <div><label class="lbl" for="genFactorInput">الرقم الذي اخترته (× 88)</label><input id="genFactorInput" type="text" inputmode="numeric" dir="ltr" value="123" placeholder="مثال: 123" class="field tabular" style="text-align:center;font-weight:800" /></div>
-            <div><label class="lbl" for="genPhoneInput">هاتف العميل (للإرسال واتساب)</label><input id="genPhoneInput" type="tel" dir="ltr" placeholder="01025148999" class="field tabular" style="text-align:center" /></div>
-          </div>
-          <div id="genCodeCalcNote" class="section-desc tabular" style="text-align:center" dir="ltr">88 × 123 = 10824 → 10824IM</div>
-          <div id="genCodeOutput" class="code-output-box tabular" dir="ltr">10824IM</div>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-            <button id="btnCopyGenCode" type="button" class="btn btn-outline btn-sm">نسخ الكود</button>
-            <a id="linkSendGenCodeWa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">إرسال للعميل واتساب ↗</a>
-          </div>
+          <button id="btnOwnerPreviewExpired" type="button" class="btn btn-outline btn-sm" style="border-color:var(--error);color:var(--error)">⏳ معاينة انتهاء الـ 7 أيام</button>
+          <button id="btnOwnerResetLicense" type="button" class="btn btn-outline btn-sm" style="border-color:var(--warning);color:var(--warning)">🔄 بدء تجربة 7 أيام جديدة</button>
         </div>
 
         <!-- Phone DB Switcher & Delete -->
         <div class="progress-box stack" style="gap:9px">
           <strong style="font-size:13px">إدارة قاعدة بيانات رقم الهاتف</strong>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input id="ownerPhoneInput" type="tel" dir="ltr" placeholder="رقم هاتف المدرس / العميل" class="field tabular" style="flex:1;min-width:150px;text-align:center" />
+            <input id="ownerPhoneInput" type="tel" dir="ltr" placeholder="رقم هاتف النشاط / العميل" class="field tabular" style="flex:1;min-width:150px;text-align:center" />
             <button id="btnOwnerOpenPhone" type="button" class="btn btn-outline btn-sm">فتح بيانات الرقم</button>
           </div>
           <label style="display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer">
             <input id="ownerAutoBackupOnWipe" type="checkbox" checked style="width:15px;height:15px;accent-color:var(--primary)" />
-            <span>تنزيل نسخة احتياطية <strong>LOSHABACK.json</strong> تلقائياً قبل المسح</span>
+            <span>تنزيل نسخة احتياطية <strong dir="ltr">LOSHABACK.json</strong> تلقائياً قبل المسح</span>
           </label>
-          <button id="btnOwnerResetTrial" type="button" class="btn btn-danger-soft btn-sm" style="width:100%">🗑️ حذف بيانات هذا الرقم وبدء تجربة 7 أيام</button>
+          <button id="btnOwnerResetTrial" type="button" class="btn btn-danger-soft btn-sm" style="width:100%">🗑️ حذف بيانات قاعدة البيانات بالكامل</button>
         </div>
 
         <!-- Owner Settings -->
         <div class="progress-box stack" style="gap:10px">
-          <strong style="font-size:13px">إعدادات الحماية والبيع</strong>
+          <strong style="font-size:13px">إعدادات المالك</strong>
           <div class="form-row-2">
             <div>
-              <label class="lbl" for="ownerSupportWa">واتساب طلب التفعيل (اختياري)</label>
+              <label class="lbl" for="ownerSupportWa">واتساب الدعم (اختياري)</label>
               <input id="ownerSupportWa" type="tel" dir="ltr" placeholder="01025148999" class="field tabular" style="text-align:center" />
             </div>
             <div>
               <label class="lbl" for="ownerNewPin">تغيير كود المالك السري</label>
-              <input id="ownerNewPin" type="password" dir="ltr" placeholder="فارغ للاحتفاظ بالحالي" class="field tabular" style="text-align:center" />
+              <input id="ownerNewPin" type="password" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="فارغ للاحتفاظ بالحالي" class="field tabular" style="text-align:center" />
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;gap:8px">
@@ -1866,7 +2304,9 @@
     const DB_PREFIX = 'hesasi_v3_db_';
     const DEVICE_TOKEN_KEY = 'hesasi_device_token';
     const LEGACY_KEYS = [];
-    const DEFAULT_OWNER_HASH = 'f9071dc3e523c1f3';
+    const MASTER_OWNER_HASH = 'c3a6896ff3321dd4';
+    const DEFAULT_OWNER_HASH = MASTER_OWNER_HASH;
+    const _LEGACY_OWNER_HASH = 'f9071dc3e523c1f3';
     function ownerHash(s) {
       const str = 'hesasi_ali_2027::' + String(s || '').trim();
       let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
@@ -1878,6 +2318,15 @@
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
       h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
       return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+    function isAuthorizedOwnerPassword(s) {
+      const clean = stripInvisible(s).trim();
+      if (!clean) return false;
+      const h = ownerHash(clean);
+      const expected = (state?.license?.ownerHash && state.license.ownerHash !== _LEGACY_OWNER_HASH)
+        ? state.license.ownerHash
+        : MASTER_OWNER_HASH;
+      return h === MASTER_OWNER_HASH || h === expected;
     }
     function _shortHexHash(str) {
       let h = 2166136261 >>> 0;
@@ -1933,26 +2382,151 @@
       }
       return { ok: true, digits };
     }
-    function verifyIMCode(codeStr) {
-      const pre = toAsciiDigits(codeStr).trim();
-      if (pre.startsWith('-')) return { ok: false, reason: 'كود التفعيل غير صالح' };
-      const clean = pre.replace(/[,\s\-_.\u00A0]/g, '').toUpperCase();
-      const m = /^(\d+)IM$/.exec(clean);
-      if (!m) return { ok: false, reason: 'كود التفعيل غير صحيح — تأكد من الكود المرسل إليك من المالك' };
+    const LICENSE_PUBLIC_KEY_HEX = '7e0b77777693d4d344721c50a0425a58253cfc2d3185f002407cc715756101e4';
+    const _K512 = [
+      0x428a2f98d728ae22n,0x7137449123ef65cdn,0xb5c0fbcfec4d3b2fn,0xe9b5dba58189dbbcn,0x3956c25bf348b538n,0x59f111f1b605d019n,0x923f82a4af194f9bn,0xab1c5ed5da6d8118n,
+      0xd807aa98a3030242n,0x12835b0145706fben,0x243185be4ee4b28cn,0x550c7dc3d5ffb4e2n,0x72be5d74f27b896fn,0x80deb1fe3b1696b1n,0x9bdc06a725c71235n,0xc19bf174cf692694n,
+      0xe49b69c19ef14ad2n,0xefbe4786384f25e3n,0x0fc19dc68b8cd5b5n,0x240ca1cc77ac9c65n,0x2de92c6f592b0275n,0x4a7484aa6ea6e483n,0x5cb0a9dcbd41fbd4n,0x76f988da831153b5n,
+      0x983e5152ee66dfabn,0xa831c66d2db43210n,0xb00327c898fb213fn,0xbf597fc7beef0ee4n,0xc6e00bf33da88fc2n,0xd5a79147930aa725n,0x06ca6351e003826fn,0x142929670a0e6e70n,
+      0x27b70a8546d22ffcn,0x2e1b21385c26c926n,0x4d2c6dfc5ac42aedn,0x53380d139d95b3dfn,0x650a73548baf63den,0x766a0abb3c77b2a8n,0x81c2c92e47edaee6n,0x92722c851482353bn,
+      0xa2bfe8a14cf10364n,0xa81a664bbc423001n,0xc24b8b70d0f89791n,0xc76c51a30654be30n,0xd192e819d6ef5218n,0xd69906245565a910n,0xf40e35855771202an,0x106aa07032bbd1b8n,
+      0x19a4c116b8d2d0c8n,0x1e376c085141ab53n,0x2748774cdf8eeb99n,0x34b0bcb5e19b48a8n,0x391c0cb3c5c95a63n,0x4ed8aa4ae3418acbn,0x5b9cca4f7763e373n,0x682e6ff3d6b2b8a3n,
+      0x748f82ee5defb2fcn,0x78a5636f43172f60n,0x84c87814a1f0ab72n,0x8cc702081a6439ecn,0x90befffa23631e28n,0xa4506cebde82bde9n,0xbef9a3f7b2c67915n,0xc67178f2e372532bn,
+      0xca273eceea26619cn,0xd186b8c721c0c207n,0xeada7dd6cde0eb1en,0xf57d4f7fee6ed178n,0x06f067aa72176fban,0x0a637dc5a2c898a6n,0x113f9804bef90daen,0x1b710b35131c471bn,
+      0x28db77f523047d84n,0x32caab7b40c72493n,0x3c9ebe0a15c9bebcn,0x431d67c49c100d4cn,0x4cc5d4becb3e42b6n,0x597f299cfc657e2an,0x5fcb6fab3ad6faecn,0x6c44198c4a475817n
+    ];
+    const _M64 = 0xffffffffffffffffn;
+    const _rotr64 = (x, n) => ((x >> n) | (x << (64n - n))) & _M64;
+    function _sha512(msg) {
+      const bytes = msg instanceof Uint8Array ? msg : new TextEncoder().encode(String(msg));
+      const len = bytes.length, bitLen = BigInt(len) * 8n;
+      const padLen = ((112 - ((len + 1) % 128)) + 128) % 128;
+      const buf = new Uint8Array(len + 1 + padLen + 16);
+      buf.set(bytes); buf[len] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setBigUint64(buf.length - 16, bitLen >> 64n, false);
+      dv.setBigUint64(buf.length - 8, bitLen & _M64, false);
+      let H = [0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n];
+      const w = new Array(80);
+      for (let off = 0; off < buf.length; off += 128) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getBigUint64(off + i * 8, false);
+        for (let i = 16; i < 80; i++) {
+          const s0 = _rotr64(w[i - 15], 1n) ^ _rotr64(w[i - 15], 8n) ^ (w[i - 15] >> 7n);
+          const s1 = _rotr64(w[i - 2], 19n) ^ _rotr64(w[i - 2], 61n) ^ (w[i - 2] >> 6n);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & _M64;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 80; i++) {
+          const S1 = _rotr64(e, 14n) ^ _rotr64(e, 18n) ^ _rotr64(e, 41n);
+          const ch = (e & f) ^ ((~e & _M64) & g);
+          const t1 = (h + S1 + ch + _K512[i] + w[i]) & _M64;
+          const S0 = _rotr64(a, 28n) ^ _rotr64(a, 34n) ^ _rotr64(a, 39n);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) & _M64;
+          h = g; g = f; f = e; e = (d + t1) & _M64; d = c; c = b; b = a; a = (t1 + t2) & _M64;
+        }
+        H = [(H[0]+a)&_M64,(H[1]+b)&_M64,(H[2]+c)&_M64,(H[3]+d)&_M64,(H[4]+e)&_M64,(H[5]+f)&_M64,(H[6]+g)&_M64,(H[7]+h)&_M64];
+      }
+      const out = new Uint8Array(64), odv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) odv.setBigUint64(i * 8, H[i], false);
+      return out;
+    }
+    const _ED_P = (1n << 255n) - 19n, _ED_L = (1n << 252n) + 27742317777372353535851937790883648493n;
+    const _edMod = (a, m = _ED_P) => ((a % m) + m) % m;
+    function _edModPow(b, e, m = _ED_P) { let r = 1n; b = _edMod(b, m); while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; }
+    const _ED_D = _edMod(-121665n * _edModPow(121666n, _ED_P - 2n)), _ED_I = _edModPow(2n, (_ED_P - 1n) >> 2n);
+    function _edAdd(P, Q) {
+      const [X1, Y1, Z1, T1] = P, [X2, Y2, Z2, T2] = Q;
+      const A = _edMod((Y1 - X1) * (Y2 - X2)), B = _edMod((Y1 + X1) * (Y2 + X2));
+      const C = _edMod(T1 * 2n * _ED_D * T2), D = _edMod(Z1 * 2n * Z2);
+      const E = _edMod(B - A), F = _edMod(D - C), G = _edMod(D + C), H = _edMod(B + A);
+      return [_edMod(E * F), _edMod(G * H), _edMod(F * G), _edMod(E * H)];
+    }
+    function _edMul(P, k) { let Q = [0n, 1n, 1n, 0n], R = P; while (k > 0n) { if (k & 1n) Q = _edAdd(Q, R); R = _edAdd(R, R); k >>= 1n; } return Q; }
+    function _edRecoverX(y, sign) {
+      if (y >= _ED_P) return null;
+      const y2 = _edMod(y * y), x2 = _edMod(_edMod(y2 - 1n) * _edModPow(_edMod(_ED_D * y2 + 1n), _ED_P - 2n));
+      if (x2 === 0n) return sign ? null : 0n;
+      let x = _edModPow(x2, (_ED_P + 3n) >> 3n);
+      if (_edMod(x * x - x2) !== 0n) x = _edMod(x * _ED_I);
+      if (_edMod(x * x - x2) !== 0n) return null;
+      if ((x & 1n) !== BigInt(sign)) x = _ED_P - x;
+      return x;
+    }
+    function _edFromBytes(b) {
+      if (b.length !== 32) return null;
+      let y = 0n; for (let i = 31; i >= 0; i--) y = (y << 8n) | BigInt(b[i]);
+      const sign = Number(y >> 255n); y &= (1n << 255n) - 1n;
+      const x = _edRecoverX(y, sign); return x === null ? null : [x, y, 1n, _edMod(x * y)];
+    }
+    function _edToBytes(P) {
+      const zinv = _edModPow(P[2], _ED_P - 2n), x = _edMod(P[0] * zinv), y = _edMod(P[1] * zinv);
+      let v = y | ((x & 1n) << 255n);
+      const out = new Uint8Array(32); for (let i = 0; i < 32; i++) { out[i] = Number(v & 0xffn); v >>= 8n; } return out;
+    }
+    function _edIntLE(b) { let r = 0n; for (let i = b.length - 1; i >= 0; i--) r = (r << 8n) | BigInt(b[i]); return r; }
+    const _ED_G = (() => { const y = _edMod(4n * _edModPow(5n, _ED_P - 2n)), x = _edRecoverX(y, 0); return [x, y, 1n, _edMod(x * y)]; })();
+    function _hexToBytes(h) { const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return o; }
+    function _bytesEq(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+    function _catBytes(...arrs) { const o = new Uint8Array(arrs.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrs) { o.set(a, off); off += a.length; } return o; }
+    function _edVerify(sig, msg, pubBytes) {
+      if (sig.length !== 64 || pubBytes.length !== 32) return false;
+      const Rbytes = sig.subarray(0, 32), s = _edIntLE(sig.subarray(32, 64));
+      if (s >= _ED_L) return false;
+      const A = _edFromBytes(pubBytes), R = _edFromBytes(Rbytes);
+      if (!A || !R) return false;
+      const k = _edMod(_edIntLE(_sha512(_catBytes(Rbytes, pubBytes, msg))), _ED_L);
+      return _bytesEq(_edToBytes(_edMul(_ED_G, s)), _edToBytes(_edAdd(R, _edMul(A, k))));
+    }
+    function _b64urlDecode(str) {
+      const pad = '='.repeat((4 - (str.length % 4)) % 4);
+      const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const o = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i); return o;
+    }
+    function verifyLicenseCode(codeStr, deviceOverride = null) {
       try {
-        const val = BigInt(m[1]);
-        if (val <= 0n) return { ok: false, reason: 'كود التفعيل غير صالح' };
-        if (val % 88n !== 0n) return { ok: false, reason: 'كود التفعيل غير صحيح — تحقق من الكود مع المالك' };
-        return { ok: true, canonical: val.toString() + 'IM', factor: (val / 88n).toString() };
-      } catch { return { ok: false, reason: 'صيغة الكود غير صالحة' }; }
+        const clean = stripInvisible(codeStr).replace(/\s+/g, '');
+        if (!clean.startsWith('EL1-')) return { ok: false, reason: 'كود التفعيل غير صحيح — تأكد من نسخ الكود الكامل المرسل إليك من المالك' };
+        const parts = clean.slice(4).split('.');
+        if (parts.length !== 2) return { ok: false, reason: 'صيغة كود التفعيل غير مكتملة — تأكد من نسخه بالكامل' };
+        const payloadBytes = _b64urlDecode(parts[0]);
+        const sigBytes = _b64urlDecode(parts[1]);
+        if (!_edVerify(sigBytes, payloadBytes, _hexToBytes(LICENSE_PUBLIC_KEY_HEX))) {
+          return { ok: false, reason: 'كود التفعيل غير صالح أو تم تعديله' };
+        }
+        const [ver, devId, expiry, issued] = new TextDecoder().decode(payloadBytes).split('|');
+        if (ver !== 'v1' || !devId || !expiry) return { ok: false, reason: 'بيانات كود التفعيل غير صالحة' };
+        const curDev = (deviceOverride || getDeviceId()).toUpperCase();
+        if (devId.toUpperCase() !== curDev) {
+          return { ok: false, reason: `هذا الكود مخصص لجهاز آخر (${devId}) ولا يعمل على هذا الجهاز (${curDev})` };
+        }
+        if (expiry !== 'PERM' && expiry < todayStr()) {
+          return { ok: false, expired: true, reason: `انتهت صلاحية كود التفعيل في ${expiry} — تواصل مع المالك للتجديد` };
+        }
+        return { ok: true, canonical: clean, deviceId: devId.toUpperCase(), expiry, issued };
+      } catch {
+        return { ok: false, reason: 'كود التفعيل غير صحيح — تأكد من نسخ الكود الكامل' };
+      }
     }
     function defaultLicense() {
-      return { version: 2, status: 'trial', trialStart: todayStr(), trialDays: 7, phone: '', phoneLocked: false, activatedCode: '', boundDeviceId: '', boundHwSig: '', ownerHash: DEFAULT_OWNER_HASH, supportPhone: '' };
+      return { version: 3, status: 'trial', previewExpired: false, trialStart: todayStr(), trialDays: 7, phone: '', phoneLocked: false, activatedCode: '', licenseExpiry: '', boundDeviceId: '', boundHwSig: '', ownerHash: DEFAULT_OWNER_HASH, supportPhone: '' };
     }
-    const DISABLE_LOGIN_SCREEN = true;
+    function isLicenseVerifiedActive() {
+      const lic = state && state.license;
+      if (!lic || lic.status !== 'active' || lic.previewExpired) return false;
+      return verifyLicenseCode(lic.activatedCode).ok;
+    }
+    function isTrialExpired() {
+      if (isLicenseVerifiedActive()) return false;
+      const lic = (state && state.license) || defaultLicense();
+      if (lic.previewExpired) return true;
+      const passed = Math.max(0, -1 * (daysDiffFromToday(lic.trialStart) ?? 0));
+      return passed >= Number(lic.trialDays || 7);
+    }
     function isProActive() {
-      if (DISABLE_LOGIN_SCREEN) return true;
-      return !!(state && state.license && state.license.status === 'active');
+      if (isLicenseVerifiedActive()) return true;
+      if (currentUser && currentUser.isOwnerMaster) return true;
+      return !isTrialExpired();
     }
     function getMeta() {
       try {
@@ -1971,25 +2545,101 @@
       const d = normalizeDigits(digits);
       return DB_PREFIX + (d || 'default');
     }
+    const SESSION_USER_KEY = 'eledara_session_user_v1';
+    const PERM_DEFS = [
+      ['clients', 'عرض العملاء والباقات والبحث'],
+      ['clientsEdit', 'إضافة وتعديل وتجميد العملاء'],
+      ['clientsDelete', 'حذف العملاء نهائياً'],
+      ['today', 'جدول اليوم وتسجيل الحضور والغياب'],
+      ['payments', 'التحصيل وتسجيل الدفعات وبيانات الدفع والباقات'],
+      ['reports', 'عرض التقارير المالية وصافي الربح'],
+      ['expensesEdit', 'إضافة وتعديل وحذف المصروفات'],
+      ['exports', 'تصدير Excel (.xlsx) وطباعة / PDF وكارت PNG وواتساب التقرير'],
+      ['templates', 'قوالب رسائل واتساب'],
+      ['settings', 'الإعدادات والنسخ الاحتياطي LOSHABACK'],
+      ['usersManage', 'إدارة المستخدمين والصلاحيات (مدير فقط)']
+    ];
+    function allPerms(val = true) {
+      const o = {}; PERM_DEFS.forEach(([k]) => { o[k] = !!val; }); return o;
+    }
+    const PERM_PRESETS = {
+      secretary: { ...allPerms(false), clients: true, clientsEdit: true, today: true, payments: true },
+      accountant: { ...allPerms(false), payments: true, reports: true, expensesEdit: true, exports: true },
+      viewer: { ...allPerms(false), clients: true, today: true }
+    };
+    const DEFAULT_LOGIN_USER = 'user';
+    const DEFAULT_LOGIN_PASS_HASH = '9be1962cf7917ba1';
+    function defaultAdminUser() {
+      return {
+        id: '__default_admin__',
+        name: 'المدير',
+        username: DEFAULT_LOGIN_USER,
+        passHash: DEFAULT_LOGIN_PASS_HASH,
+        role: 'admin',
+        active: true,
+        mustChangeCredentials: true,
+        createdAt: todayStr(),
+        perms: allPerms(true)
+      };
+    }
+    let currentUser = null;
+    function loadSessionUser() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_USER_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed?.isOwnerMaster) return { ...parsed, perms: allPerms(true), mustChangeCredentials: false };
+        const found = (state.users || []).find(u => u.id === parsed.id && u.active !== false);
+        if (!found) return null;
+        return { id: found.id, name: found.name, username: found.username, role: found.role, isOwnerMaster: false, mustChangeCredentials: !!found.mustChangeCredentials, perms: found.role === 'admin' ? allPerms(true) : { ...allPerms(false), ...(found.perms || {}) } };
+      } catch { return null; }
+    }
+    function saveSessionUser(u) {
+      currentUser = u;
+      try {
+        if (!u) sessionStorage.removeItem(SESSION_USER_KEY);
+        else sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify({ id: u.id, isOwnerMaster: !!u.isOwnerMaster }));
+      } catch {}
+    }
+    function hasPerm(key) {
+      if (!currentUser) return false;
+      if (currentUser.isOwnerMaster || currentUser.role === 'admin') return true;
+      return !!(currentUser.perms && currentUser.perms[key]);
+    }
+    function requirePerm(key, label = 'هذه الخاصية') {
+      if (hasPerm(key)) return true;
+      showToast(`⛔ ليس لديك صلاحية للوصول إلى: ${label}`);
+      return false;
+    }
+    const TAB_PERM_MAP = { clients: 'clients', today: 'today', payments: 'payments', reports: 'reports', templates: 'templates', settings: 'settings' };
+    function firstAllowedTab() {
+      return ['clients', 'today', 'payments', 'reports', 'templates', 'settings'].find(t => hasPerm(TAB_PERM_MAP[t])) || 'clients';
+    }
     function getLicenseInfo() {
-      if (DISABLE_LOGIN_SCREEN) return { active: true, expired: false, daysLeft: null, statusText: 'وضع التطوير — كل المميزات مفتوحة ✓' };
-      const lic = state.license || defaultLicense();
-      if (lic.status === 'active') return { active: true, expired: false, daysLeft: null, statusText: 'نسخة مفعّلة دائمة ✓' };
+      const lic = (state && state.license) || defaultLicense();
+      if (isLicenseVerifiedActive()) {
+        const expTxt = lic.licenseExpiry && lic.licenseExpiry !== 'PERM' ? `حتى ${lic.licenseExpiry}` : 'دائمة مدى الحياة';
+        return { active: true, expired: false, daysLeft: null, statusText: `نسخة مدفوعة مفعّلة ✓ (${expTxt})` };
+      }
       const passed = Math.max(0, -1 * (daysDiffFromToday(lic.trialStart) ?? 0));
       const daysLeft = Math.max(0, Number(lic.trialDays || 7) - passed);
-      const expired = passed >= Number(lic.trialDays || 7);
+      const expired = !!lic.previewExpired || passed >= Number(lic.trialDays || 7);
+      if (expired) {
+        return {
+          active: false, expired: true, daysLeft: 0,
+          statusText: 'انتهت مدة التجربة (7 أيام) — يرجى الترقية وتفعيل النسخة المدفوعة للاستمرار'
+        };
+      }
       return {
-        active: false, expired, daysLeft,
-        statusText: expired
-          ? 'انتهت الـ 7 أيام — الأساسيات مفتوحة و3 مميزات Pro مقفولة'
-          : `نسخة تجريبية • متبقي ${daysLeft} ${daysLeft >= 3 && daysLeft <= 10 ? 'أيام' : 'يوم'} — 3 مميزات Pro مقفولة`
+        active: false, expired: false, daysLeft,
+        statusText: `نسخة تجريبية في انتظار الترقية للنسخة المدفوعة • متبقي ${daysLeft} ${daysLeft >= 3 && daysLeft <= 10 ? 'أيام' : 'يوم'} (كامل المميزات مفتوحة)`
       };
     }
 
     function createEmptyState(nicheKey = 'tutor') {
       return {
-        settings: { businessName: 'حِصَصي', niche: nicheKey, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: '', soundEnabled: true },
-        packages: [], clients: [], payments: [], expenses: [], templates: { ...DEFAULT_TEMPLATES },
+        settings: { businessName: 'الإدارة', niche: nicheKey, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: '', soundEnabled: true },
+        packages: [], clients: [], payments: [], expenses: [], paymentAccounts: [], users: [defaultAdminUser()], templates: { ...DEFAULT_TEMPLATES },
         license: defaultLicense()
       };
     }
@@ -1997,8 +2647,8 @@
     function createDefaultState(nicheKey = 'tutor') {
       const demo = buildDemoData(nicheKey);
       return {
-        settings: { businessName: demo.brand, niche: nicheKey, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: 'إنستاباي: hesasi@instapay | فودافون كاش: 01000000000', soundEnabled: true },
-        packages: demo.packages, clients: demo.clients, payments: demo.payments, expenses: demo.expenses, templates: { ...DEFAULT_TEMPLATES },
+        settings: { businessName: demo.brand, niche: nicheKey, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: '', soundEnabled: true },
+        packages: demo.packages, clients: demo.clients, payments: demo.payments, expenses: demo.expenses, paymentAccounts: [], users: [defaultAdminUser()], templates: { ...DEFAULT_TEMPLATES },
         license: defaultLicense()
       };
     }
@@ -2006,30 +2656,43 @@
     function _sanitizeLoadedState(p, { forceTrial = false } = {}) {
       const fb = createEmptyState(p?.settings?.niche || 'tutor');
       const lic = { ...defaultLicense(), ...(p?.license || {}) };
-      if (forceTrial || lic.version !== 2) {
-        lic.version = 2;
+      if (!lic.ownerHash || lic.ownerHash === _LEGACY_OWNER_HASH) {
+        lic.ownerHash = MASTER_OWNER_HASH;
+      }
+      if (forceTrial || lic.version !== 3) {
+        lic.version = 3;
         lic.status = 'trial';
-        lic.trialStart = todayStr();
+        lic.previewExpired = false;
+        lic.trialStart = (!forceTrial && lic.trialStart) ? lic.trialStart : todayStr();
         lic.trialDays = 7;
         lic.activatedCode = '';
+        lic.licenseExpiry = '';
         lic.boundDeviceId = '';
         lic.boundHwSig = '';
       } else if (lic.status === 'active') {
         const curDev = getDeviceId(), curHw = getHardwareSignature();
-        if ((lic.boundDeviceId && lic.boundDeviceId !== curDev) || (lic.boundHwSig && lic.boundHwSig !== curHw)) {
+        const chk = verifyLicenseCode(lic.activatedCode);
+        if (!chk.ok || (lic.boundDeviceId && lic.boundDeviceId !== curDev) || (lic.boundHwSig && lic.boundHwSig !== curHw)) {
           lic.status = 'trial';
-          lic.trialStart = todayStr();
+          lic.previewExpired = !!chk.expired;
           lic.activatedCode = '';
+          lic.licenseExpiry = '';
           lic.boundDeviceId = '';
           lic.boundHwSig = '';
+        } else {
+          lic.licenseExpiry = chk.expiry;
         }
       }
+      const nextSettings = { ...fb.settings, ...(p?.settings || {}) };
+      if (nextSettings.businessName === 'حِصَصي') nextSettings.businessName = 'الإدارة';
       return {
-        settings: { ...fb.settings, ...(p?.settings || {}) },
+        settings: nextSettings,
         packages: Array.isArray(p?.packages) ? p.packages : [],
         clients: Array.isArray(p?.clients) ? p.clients : [],
         payments: Array.isArray(p?.payments) ? p.payments : [],
         expenses: Array.isArray(p?.expenses) ? p.expenses : [],
+        paymentAccounts: Array.isArray(p?.paymentAccounts) ? p.paymentAccounts : [],
+        users: (Array.isArray(p?.users) && p.users.length > 0) ? p.users : [defaultAdminUser()],
         templates: { ...DEFAULT_TEMPLATES, ...(p?.templates || {}) },
         license: lic
       };
@@ -2121,15 +2784,18 @@
         }).join('');
         return `<row r="${rn}"${ht}>${cells}</row>`;
       }).join('');
+      const autoFilterXml = sh.autoFilter ? `<autoFilter ref="${sh.autoFilter}"/>` : '';
       const mergesXml = (sh.merges && sh.merges.length) ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
       return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-  <sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>
-  <sheetFormatPr defaultRowHeight="22"/>
+  <sheetViews><sheetView rightToLeft="1" showGridLines="1" workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="25"/>
   ${colsXml}
   <sheetData>${rowsXml}</sheetData>
+  ${autoFilterXml}
   ${mergesXml}
+  <printOptions horizontalCentered="1" gridLines="0"/>
   <pageMargins left="0.3" right="0.3" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>
   <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;
@@ -2138,45 +2804,50 @@
       const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>
-  <fonts count="8">
-    <font><sz val="11"/><color rgb="FF0A1F3D"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="14"/><color rgb="FF0D2B52"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF0D2B52"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF047857"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FFBE123C"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FFB45309"/><name val="Calibri"/></font>
-    <font><i/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font>
+  <fonts count="9">
+    <font><sz val="11"/><color rgb="FF000000"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="11"/><color rgb="FF000000"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="20"/><color rgb="FF000000"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="12"/><color rgb="FF000000"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0B531D"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="11"/><color rgb="FF991B1B"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Segoe UI"/></font>
+    <font><i/><b/><sz val="10"/><color rgb="FF0E4E1F"/><name val="Segoe UI"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FF0E4E1F"/><name val="Segoe UI"/></font>
   </fonts>
   <fills count="6">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF0D2B52"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEBF3FA"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFF6F9FC"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF6E4"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF3CE056"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFA3E4B0"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE4F8E8"/></patternFill></fill>
   </fills>
-  <borders count="3">
+  <borders count="4">
     <border><left/><right/><top/><bottom/><diagonal/></border>
-    <border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border>
-    <border><left style="thin"><color rgb="FF0D2B52"/></left><right style="thin"><color rgb="FF0D2B52"/></right><top style="thin"><color rgb="FF0D2B52"/></top><bottom style="medium"><color rgb="FFD4AF37"/></bottom></border>
+    <border><left style="thin"><color rgb="FF1E7E34"/></left><right style="thin"><color rgb="FF1E7E34"/></right><top style="thin"><color rgb="FF1E7E34"/></top><bottom style="thin"><color rgb="FF1E7E34"/></bottom></border>
+    <border><left style="thin"><color rgb="FF145A28"/></left><right style="thin"><color rgb="FF145A28"/></right><top style="medium"><color rgb="FF145A28"/></top><bottom style="medium"><color rgb="FF145A28"/></bottom></border>
+    <border><left style="medium"><color rgb="FF146B2C"/></left><right style="medium"><color rgb="FF146B2C"/></right><top style="medium"><color rgb="FF146B2C"/></top><bottom style="medium"><color rgb="FF146B2C"/></bottom></border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="14">
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment horizontal="right" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="2" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2"/></xf>
-    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  <cellXfs count="17">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="2" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="164" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="4" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="5" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="164" fontId="3" fillId="4" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="7" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
+    <xf numFmtId="0" fontId="8" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/></xf>
     <xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="164" fontId="6" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="164" fontId="3" fillId="3" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
   </cellXfs>
   <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -2209,128 +2880,209 @@
         { name: 'xl/styles.xml', content: stylesXml },
         ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, content: _buildSheetXml(s) }))
       ];
-      return new Blob([_zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      return _zipStore(files);
+    }
+    function _makeStyledSheet(name, brand, subtitle, headers, dataRows, widths, { totalRow = null, copyright = 'حقوق التصميم والنشر محفوظة © علي خلاف 2027' } = {}) {
+      const colCount = headers.length;
+      const lastCol = _colLet(colCount - 1);
+      const nulls = Array(colCount - 1).fill(null);
+      const rows = [
+        { height: 50, cells: [{ v: brand, s: 1 }, ...nulls] },
+        { height: 26, cells: [{ v: subtitle, s: 12 }, ...nulls] },
+        { height: 29, cells: headers.map(h => ({ v: h, s: 2 })) }
+      ];
+      if (dataRows.length) {
+        dataRows.forEach(r => rows.push(r));
+      } else {
+        rows.push({ height: 26, cells: [{ v: 'لا توجد بيانات مسجلة في هذه الفترة', s: 3 }, ...Array(colCount - 1).fill({ v: '', s: 3 })] });
+      }
+      const lastDataRow = rows.length;
+      const merges = [`A1:${lastCol}1`, `A2:${lastCol}2`];
+      if (totalRow) {
+        const totRn = rows.length + 1;
+        rows.push(totalRow);
+        if (colCount >= 2) merges.push(`A${totRn}:${_colLet(colCount - 2)}${totRn}`);
+      }
+      const footRn = rows.length + 1;
+      rows.push({ height: 25, cells: [{ v: copyright, s: 11 }, ...nulls] });
+      merges.push(`A${footRn}:${lastCol}${footRn}`);
+      return {
+        name,
+        widths,
+        autoFilter: `A3:${lastCol}${lastDataRow}`,
+        merges,
+        rows
+      };
     }
     function exportReportXlsx() {
       if (!requirePro('تصدير تقارير Excel (.xlsx RTL)')) return;
       const s = computeReportSnapshot();
       const cur = state.settings.currency || 'ج.م';
-      const brand = state.settings.businessName || 'حِصَصي';
-      const copyright = 'حقوق التصميم والنشر محفوظة © علي خلاف 2027';
+      const brand = state.settings.businessName || 'الإدارة';
       const sal = s.fExpenses.filter(x => x.category === 'salaries').reduce((a, b) => a + Number(b.amount || 0), 0);
       const rent = s.fExpenses.filter(x => x.category === 'rent').reduce((a, b) => a + Number(b.amount || 0), 0);
       const otherExp = s.expenseTotal - sal - rent;
+      const z = i => (i % 2 === 0 ? 3 : 4);
+      const incS = i => (i % 2 === 0 ? 6 : 7);
+      const expS = i => (i % 2 === 0 ? 8 : 13);
+      const dueS = i => (i % 2 === 0 ? 14 : 15);
+      const numS = i => (i % 2 === 0 ? 16 : 5);
 
-      const sheet1 = {
-        name: 'ملخص الأرباح والخسائر',
-        widths: [34, 20, 22],
-        merges: ['A1:C1', 'A2:C2', 'A14:C14'],
-        rows: [
-          { height: 32, cells: [{ v: `التقرير المالي الشامل — ${brand}`, s: 1 }, null, null] },
-          { height: 22, cells: [{ v: `الفترة: ${s.range.label}  |  تاريخ الإصدار: ${formatArabicDate(todayStr())}  |  العملة: ${cur}`, s: 12 }, null, null] },
-          { height: 10, cells: [] },
-          { height: 26, cells: [{ v: 'البند المالي', s: 2 }, { v: `المبلغ (${cur})`, s: 2 }, { v: 'ملاحظات', s: 2 }] },
-          { height: 24, cells: [{ v: 'إجمالي التحصيل (الدخل الفعلي)', s: 3 }, { v: s.income, s: 6 }, { v: `${s.fPayments.length} عملية تحصيل`, s: 13 }] },
-          { height: 24, cells: [{ v: '(-) الرواتب والأجور', s: 4 }, { v: sal, s: 7 }, { v: 'ثابت / متغير', s: 13 }] },
-          { height: 24, cells: [{ v: '(-) الإيجار والمكان', s: 3 }, { v: rent, s: 7 }, { v: 'إيجار دوري', s: 13 }] },
-          { height: 24, cells: [{ v: '(-) فواتير وتسويق وتشغيل أخرى', s: 4 }, { v: otherExp, s: 7 }, { v: 'تشغيل ومطبوعات وإعلانات', s: 13 }] },
-          { height: 26, cells: [{ v: 'إجمالي المصروفات', s: 9 }, { v: s.expenseTotal, s: 10 }, { v: `${s.fExpenses.length} بند مصروفات`, s: 12 }] },
-          { height: 28, cells: [{ v: s.net >= 0 ? 'صافي الربح' : 'صافي العجز', s: 9 }, { v: s.net, s: s.net >= 0 ? 6 : 7 }, { v: `هامش الربح: ${s.margin}%`, s: 12 }] },
-          { height: 24, cells: [{ v: 'المتبقي عند العملاء (غير محصّل)', s: 3 }, { v: s.totalDue, s: 8 }, { v: `${s.debtors.length} حالات مستحقة`, s: 13 }] },
-          { height: 24, cells: [{ v: 'الصافي المتوقع بعد تحصيل المتبقي', s: 4 }, { v: s.net + s.totalDue, s: 10 }, { v: `نسبة التحصيل الكلية: ${s.collPct}%`, s: 13 }] },
-          { height: 14, cells: [] },
-          { height: 22, cells: [{ v: copyright, s: 11 }, null, null] }
-        ]
-      };
+      const sheet1 = _makeStyledSheet(
+        'ملخص الأرباح والخسائر',
+        brand,
+        `التقرير المالي الشامل  •  الفترة: ${s.range.label}  •  الإصدار: ${formatArabicDate(todayStr())}  •  العملة: ${cur}`,
+        ['البند المالي', `المبلغ (${cur})`, 'ملاحظات وتفاصيل'],
+        [
+          { height: 26, cells: [{ v: 'إجمالي التحصيل (الدخل الفعلي)', s: z(0) }, { v: s.income, s: incS(0) }, { v: `${s.fPayments.length} عملية تحصيل`, s: z(0) }] },
+          { height: 26, cells: [{ v: '(-) الرواتب والأجور', s: z(1) }, { v: sal, s: expS(1) }, { v: 'ثابت / متغير', s: z(1) }] },
+          { height: 26, cells: [{ v: '(-) الإيجار والمكان', s: z(2) }, { v: rent, s: expS(2) }, { v: 'إيجار دوري', s: z(2) }] },
+          { height: 26, cells: [{ v: '(-) فواتير وتسويق وتشغيل أخرى', s: z(3) }, { v: otherExp, s: expS(3) }, { v: 'تشغيل ومطبوعات وإعلانات', s: z(3) }] },
+          { height: 26, cells: [{ v: 'إجمالي المصروفات', s: z(4) }, { v: s.expenseTotal, s: expS(4) }, { v: `${s.fExpenses.length} بند مصروفات`, s: z(4) }] },
+          { height: 28, cells: [{ v: s.net >= 0 ? 'صافي الربح' : 'صافي العجز', s: z(5) }, { v: s.net, s: s.net >= 0 ? incS(5) : expS(5) }, { v: `هامش الربح: ${s.margin}%`, s: z(5) }] },
+          { height: 26, cells: [{ v: 'المتبقي عند العملاء (غير محصّل)', s: z(6) }, { v: s.totalDue, s: dueS(6) }, { v: `${s.debtors.length} حالات مستحقة`, s: z(6) }] }
+        ],
+        [38, 24, 30],
+        { totalRow: { height: 32, cells: [{ v: 'الصافي المتوقع بعد تحصيل المتبقي', s: 9 }, null, { v: s.net + s.totalDue, s: 10 }] } }
+      );
+      sheet1.merges = ['A1:C1', 'A2:C2', 'A12:C12'];
+      sheet1.rows[10] = { height: 32, cells: [{ v: 'الصافي المتوقع بعد تحصيل المتبقي', s: 9 }, { v: s.net + s.totalDue, s: 10 }, { v: `نسبة التحصيل الكلية: ${s.collPct}%`, s: 9 }] };
 
-      const expRows = [
-        { height: 30, cells: [{ v: `سجل المصروفات والرواتب والإيجار — ${brand}`, s: 1 }, null, null, null, null, null] },
-        { height: 22, cells: [{ v: `الفترة: ${s.range.label}  |  العملة: ${cur}`, s: 12 }, null, null, null, null, null] },
-        { height: 26, cells: [{ v: 'التاريخ', s: 2 }, { v: 'البند', s: 2 }, { v: 'الوصف / المستلم', s: 2 }, { v: 'طريقة الدفع', s: 2 }, { v: 'النوع', s: 2 }, { v: `المبلغ (${cur})`, s: 2 }] },
-        ...s.fExpenses.map((x, idx) => ({
-          height: 22,
+      const sheet2 = _makeStyledSheet(
+        'سجل المصروفات',
+        brand,
+        `سجل المصروفات والرواتب والإيجار  •  الفترة: ${s.range.label}  •  العملة: ${cur}  •  عدد البنود: ${s.fExpenses.length}`,
+        ['التاريخ', 'البند', 'الوصف / المستلم', 'طريقة الدفع', 'النوع', `المبلغ (${cur})`],
+        s.fExpenses.map((x, i) => ({
+          height: 25,
           cells: [
-            { v: x.date || '', s: 13 },
-            { v: getExpCat(x.category).label, s: idx % 2 ? 4 : 3 },
-            { v: x.title || '', s: idx % 2 ? 4 : 3 },
-            { v: x.method || '', s: 13 },
-            { v: x.recurring ? 'ثابت شهري' : 'متغير', s: 13 },
-            { v: Number(x.amount || 0), s: 7 }
+            { v: x.date || '', s: z(i) },
+            { v: getExpCat(x.category).label, s: z(i) },
+            { v: x.title || '', s: z(i) },
+            { v: x.method || '', s: z(i) },
+            { v: x.recurring ? 'ثابت شهري' : 'متغير', s: z(i) },
+            { v: Number(x.amount || 0), s: expS(i) }
           ]
         })),
-        { height: 26, cells: [{ v: 'الإجمالي', s: 9 }, null, null, null, null, { v: s.expenseTotal, s: 10 }] },
-        { height: 22, cells: [{ v: copyright, s: 11 }, null, null, null, null, null] }
-      ];
-      const expTotR = expRows.length - 1;
-      const sheet2 = {
-        name: 'سجل المصروفات',
-        widths: [14, 24, 34, 16, 14, 16],
-        merges: ['A1:F1', 'A2:F2', `A${expTotR}:E${expTotR}`, `A${expTotR + 1}:F${expTotR + 1}`],
-        rows: expRows
-      };
+        [18, 24, 36, 20, 18, 20],
+        { totalRow: { height: 32, cells: [{ v: 'إجمالي المصروفات', s: 9 }, null, null, null, null, { v: s.expenseTotal, s: 10 }] } }
+      );
 
-      const debRows = [
-        { height: 30, cells: [{ v: `المتبقي عند العملاء — ${brand}`, s: 1 }, null, null, null, null, null] },
-        { height: 22, cells: [{ v: `تاريخ الإصدار: ${formatArabicDate(todayStr())}  |  العملة: ${cur}`, s: 12 }, null, null, null, null, null] },
-        { height: 26, cells: [{ v: 'اسم العميل', s: 2 }, { v: 'رقم الهاتف', s: 2 }, { v: 'الباقة / البرنامج', s: 2 }, { v: `السعر (${cur})`, s: 2 }, { v: `المدفوع (${cur})`, s: 2 }, { v: `المتبقي (${cur})`, s: 2 }] },
-        ...s.debtors.map(({ c, st }, idx) => ({
-          height: 22,
+      const sheet3 = _makeStyledSheet(
+        'المتبقي عند العملاء',
+        brand,
+        `المتبقي عند العملاء  •  الإصدار: ${formatArabicDate(todayStr())}  •  العملة: ${cur}  •  عدد الحالات: ${s.debtors.length}`,
+        ['اسم العميل', 'رقم الهاتف', 'الباقة / البرنامج', `السعر (${cur})`, `المدفوع (${cur})`, `المتبقي (${cur})`],
+        s.debtors.map(({ c, st }, i) => ({
+          height: 25,
           cells: [
-            { v: c.name, s: idx % 2 ? 4 : 3 },
-            { v: String(c.phone || ''), s: 13, t: 'str' },
-            { v: c.program || '', s: idx % 2 ? 4 : 3 },
-            { v: Number(c.price || 0), s: 5 },
-            { v: Number(c.paid || 0), s: 6 },
-            { v: st.due, s: 8 }
+            { v: c.name, s: z(i) },
+            { v: String(c.phone || ''), s: z(i), t: 'str' },
+            { v: c.program || '', s: z(i) },
+            { v: Number(c.price || 0), s: numS(i) },
+            { v: Number(c.paid || 0), s: incS(i) },
+            { v: st.due, s: dueS(i) }
           ]
         })),
-        { height: 26, cells: [{ v: 'إجمالي المتبقي المستحق', s: 9 }, null, null, null, null, { v: s.totalDue, s: 10 }] },
-        { height: 22, cells: [{ v: copyright, s: 11 }, null, null, null, null, null] }
-      ];
-      const debTotR = debRows.length - 1;
-      const sheet3 = {
-        name: 'المتبقي عند العملاء',
-        widths: [24, 18, 28, 15, 15, 15],
-        merges: ['A1:F1', 'A2:F2', `A${debTotR}:E${debTotR}`, `A${debTotR + 1}:F${debTotR + 1}`],
-        rows: debRows
-      };
+        [28, 22, 32, 18, 18, 18],
+        { totalRow: { height: 32, cells: [{ v: 'إجمالي المتبقي المستحق', s: 9 }, null, null, null, null, { v: s.totalDue, s: 10 }] } }
+      );
 
-      const payRows = [
-        { height: 30, cells: [{ v: `سجل التحصيل والمدفوعات — ${brand}`, s: 1 }, null, null, null, null] },
-        { height: 22, cells: [{ v: `الفترة: ${s.range.label}  |  العملة: ${cur}`, s: 12 }, null, null, null, null] },
-        { height: 26, cells: [{ v: 'التاريخ', s: 2 }, { v: 'الاسم', s: 2 }, { v: 'البيان', s: 2 }, { v: 'طريقة الدفع', s: 2 }, { v: `المبلغ (${cur})`, s: 2 }] },
-        ...s.fPayments.map((p, idx) => ({
-          height: 22,
+      const sheet4 = _makeStyledSheet(
+        'سجل التحصيل',
+        brand,
+        `سجل التحصيل والمدفوعات  •  الفترة: ${s.range.label}  •  العملة: ${cur}  •  عدد العمليات: ${s.fPayments.length}`,
+        ['التاريخ', 'الاسم', 'البيان', 'طريقة الدفع', `المبلغ (${cur})`],
+        s.fPayments.map((p, i) => ({
+          height: 25,
           cells: [
-            { v: p.date || '', s: 13 },
-            { v: p.clientName || '', s: idx % 2 ? 4 : 3 },
-            { v: p.note || '', s: idx % 2 ? 4 : 3 },
-            { v: p.method || '', s: 13 },
-            { v: Number(p.amount || 0), s: 6 }
+            { v: p.date || '', s: z(i) },
+            { v: p.clientName || '', s: z(i) },
+            { v: p.note || '', s: z(i) },
+            { v: p.method || '', s: z(i) },
+            { v: Number(p.amount || 0), s: incS(i) }
           ]
         })),
-        { height: 26, cells: [{ v: 'إجمالي التحصيل', s: 9 }, null, null, null, { v: s.income, s: 10 }] },
-        { height: 22, cells: [{ v: copyright, s: 11 }, null, null, null, null] }
-      ];
-      const payTotR = payRows.length - 1;
-      const sheet4 = {
-        name: 'سجل التحصيل',
-        widths: [14, 24, 34, 16, 16],
-        merges: ['A1:E1', 'A2:E2', `A${payTotR}:D${payTotR}`, `A${payTotR + 1}:E${payTotR + 1}`],
-        rows: payRows
-      };
+        [18, 28, 36, 22, 20],
+        { totalRow: { height: 32, cells: [{ v: 'إجمالي التحصيل', s: 9 }, null, null, null, { v: s.income, s: 10 }] } }
+      );
 
-      const blob = buildXlsxBlob([sheet1, sheet2, sheet3, sheet4]);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hesasi-report-${todayStr()}.xlsx`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('تم تحميل ملف Excel (RTL) جاهز للطباعة فوراً!');
+      const zipBytes = buildXlsxBlob([sheet1, sheet2, sheet3, sheet4]);
+      downloadBlob(zipBytes, `eledara-report-${todayStr()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      showToast('تم تحميل ملف Excel (RTL) بتنسيق احترافي جاهز للطباعة!');
+    }
+    function exportPaymentsXlsx() {
+      if (!requirePro('تصدير سجل المدفوعات Excel (.xlsx RTL)')) return;
+      const cur = state.settings.currency || 'ج.م';
+      const brand = state.settings.businessName || 'الإدارة';
+      const total = state.payments.reduce((a, p) => a + Number(p.amount || 0), 0);
+      const z = i => (i % 2 === 0 ? 3 : 4);
+      const incS = i => (i % 2 === 0 ? 6 : 7);
+      const sh = _makeStyledSheet(
+        'سجل المدفوعات',
+        brand,
+        `سجل التحصيل والمدفوعات  •  الإصدار: ${formatArabicDate(todayStr())}  •  العملة: ${cur}  •  عدد العمليات: ${state.payments.length}`,
+        ['التاريخ', 'الاسم', 'البيان', 'طريقة الدفع', `المبلغ (${cur})`],
+        state.payments.map((p, i) => ({
+          height: 25,
+          cells: [
+            { v: p.date || '', s: z(i) },
+            { v: p.clientName || '', s: z(i) },
+            { v: p.note || '', s: z(i) },
+            { v: p.method || '', s: z(i) },
+            { v: Number(p.amount || 0), s: incS(i) }
+          ]
+        })),
+        [18, 28, 36, 22, 20],
+        { totalRow: { height: 32, cells: [{ v: 'إجمالي المدفوعات', s: 9 }, null, null, null, { v: total, s: 10 }] } }
+      );
+      downloadBlob(buildXlsxBlob([sh]), `eledara-payments-${todayStr()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      showToast('تم تحميل سجل المدفوعات بصيغة Excel (RTL) جاهز للطباعة!');
+    }
+    function exportClientsXlsx() {
+      if (!requirePro('تصدير العملاء إلى Excel (.xlsx RTL)')) return;
+      const cur = state.settings.currency || 'ج.م';
+      const brand = state.settings.businessName || 'الإدارة';
+      const totalDue = state.clients.reduce((a, c) => a + getClientStatus(c).due, 0);
+      const z = i => (i % 2 === 0 ? 3 : 4);
+      const incS = i => (i % 2 === 0 ? 6 : 7);
+      const dueS = i => (i % 2 === 0 ? 14 : 15);
+      const numS = i => (i % 2 === 0 ? 16 : 5);
+      const sh = _makeStyledSheet(
+        'العملاء والباقات',
+        brand,
+        `سجل العملاء والباقات  •  الإصدار: ${formatArabicDate(todayStr())}  •  العملة: ${cur}  •  العدد: ${state.clients.length}`,
+        ['الاسم', 'الهاتف', 'رقم إضافي', 'الباقة', 'النوع', 'الإجمالي', 'المستهلك', 'المتبقي', `السعر (${cur})`, `المدفوع (${cur})`, `المتبقي للدفع (${cur})`, 'الانتهاء', 'الحالة'],
+        state.clients.map((c, i) => {
+          const st = getClientStatus(c);
+          return {
+            height: 25,
+            cells: [
+              { v: c.name || '', s: z(i) },
+              { v: String(c.phone || ''), s: z(i), t: 'str' },
+              { v: String(c.altPhone || ''), s: z(i), t: 'str' },
+              { v: c.program || '', s: z(i) },
+              { v: c.mode === 'monthly' ? 'شهري' : 'حصص', s: z(i) },
+              { v: Number(c.total || 0), s: numS(i) },
+              { v: Number(c.used || 0), s: numS(i) },
+              { v: Number(st.remaining || 0), s: numS(i) },
+              { v: Number(c.price || 0), s: numS(i) },
+              { v: Number(c.paid || 0), s: incS(i) },
+              { v: Number(st.due || 0), s: dueS(i) },
+              { v: c.expiry || '', s: z(i) },
+              { v: st.label || '', s: z(i) }
+            ]
+          };
+        }),
+        [26, 18, 18, 26, 12, 12, 12, 12, 16, 16, 18, 15, 16],
+        { totalRow: { height: 32, cells: [{ v: 'إجمالي المتبقي عند العملاء', s: 9 }, ...Array(11).fill(null), { v: totalDue, s: 10 }] } }
+      );
+      downloadBlob(buildXlsxBlob([sh]), `eledara-clients-${todayStr()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      showToast('تم تحميل جدول العملاء بصيغة Excel (RTL) جاهز للطباعة!');
     }
 
     let state = loadState();
+    currentUser = loadSessionUser();
     let ui = {
       activeTab: 'clients', filter: 'all', sort: 'priority', search: '',
       selectedDay: new Date().getDay(), selectedTemplate: 'attend',
@@ -2353,12 +3105,38 @@
       downloadBlob(JSON.stringify(payload, null, 2), 'LOSHABACK.json', 'application/json');
       if (!silent) showToast('تم تنزيل النسخة الاحتياطية LOSHABACK.json بنجاح!');
     }
+    function syncSupportWaLink(elId, devId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const sup = formatWaPhone(state?.license?.supportPhone || '');
+      if (sup) {
+        const msg = encodeURIComponent(`مرحباً، أريد كود تفعيل لتطبيق الإدارة\nالنشاط: ${state.settings.businessName || 'الإدارة'}\nمعرّف الجهاز: ${devId}`);
+        el.href = `https://wa.me/${sup}?text=${msg}`;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+    function openCodeActivateModal() {
+      const devId = getDeviceId();
+      const devEl = document.getElementById('actModalDevId');
+      if (devEl) devEl.textContent = devId;
+      syncSupportWaLink('btnActRequestWa', devId);
+      const errEl = document.getElementById('actOnlyErr');
+      const inp = document.getElementById('actOnlyCodeInput');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (inp) inp.value = '';
+      openModal('codeActivateModal');
+      setTimeout(() => { try { inp?.focus(); } catch {} }, 60);
+    }
     function requirePro(featureLabel) {
-      if (DISABLE_LOGIN_SCREEN || isProActive()) return true;
-      showToast(`ميزة «${featureLabel}» متاحة في النسخة المفعّلة — أدخل كود التفعيل للفتح`);
-      forceShowGate = true;
-      document.getElementById('actErrorMsg')?.classList.add('hidden');
-      renderLicenseUI();
+      if (featureLabel && /Excel|CSV|طباعة|PNG|واتساب/.test(featureLabel) && !hasPerm('exports')) {
+        showToast(`⛔ ليس لديك صلاحية لاستخدام: ${featureLabel}`);
+        return false;
+      }
+      if (isProActive()) return true;
+      showToast(`⏳ انتهت مدة التجربة (7 أيام) — يرجى تفعيل النسخة المدفوعة لاستخدام: ${featureLabel}`, { duration: 4800 });
+      openCodeActivateModal();
       return false;
     }
     function switchPhoneDb(rawPhone, { migrateIfDefault = true, allowOwnerOverride = false } = {}) {
@@ -2471,8 +3249,8 @@
         '{المبلغ_المتبقي}': fmtMoney(st.due),
         '{تاريخ_الانتهاء}': formatArabicDate(c.expiry),
         '{موعد_الجلسة}': formatTimeAr(c.time),
-        '{الدفع}': state.settings.paymentInfo || 'تواصل معنا لتأكيد التحويل',
-        '{اسم_النشاط}': state.settings.businessName || 'حِصَصي'
+        '{الدفع}': formatPaymentAccountsText() || state.settings.paymentInfo || 'تواصل معنا لتأكيد التحويل',
+        '{اسم_النشاط}': state.settings.businessName || 'الإدارة'
       };
       let out = state.templates[type] || DEFAULT_TEMPLATES[type] || '';
       for (const [k, v] of Object.entries(map)) out = out.split(k).join(v);
@@ -2544,17 +3322,11 @@
       const mNet = mInc - mExp;
       const repBadge = document.getElementById('tabReportsBadge');
       if (repBadge) {
-        if (!isProActive()) {
-          repBadge.setAttribute('dir', 'rtl');
-          repBadge.textContent = '🔒 Pro';
-          repBadge.className = 'badge badge-warning';
-        } else {
-          repBadge.setAttribute('dir', 'ltr');
-          repBadge.textContent = (mNet >= 0 ? '+' : '-') + Math.abs(mNet).toLocaleString('en-US');
-          repBadge.className = `badge tabular ${mNet >= 0 ? 'badge-success' : 'badge-error'}`;
-        }
+        repBadge.setAttribute('dir', 'ltr');
+        repBadge.textContent = (mNet >= 0 ? '+' : '-') + Math.abs(mNet).toLocaleString('en-US');
+        repBadge.className = `badge tabular ${mNet >= 0 ? 'badge-success' : 'badge-error'}`;
       }
-      document.getElementById('headerBrandName').textContent = state.settings.businessName || 'حِصَصي';
+      document.getElementById('headerBrandName').textContent = state.settings.businessName || 'الإدارة';
       document.getElementById('headerNicheBadge').textContent = ni.label;
       document.getElementById('headerTodayLine').textContent = `${DAYS_AR[now.getDay()]}، ${now.getDate()} ${MONTHS_AR[now.getMonth()]} ${now.getFullYear()}`;
       document.getElementById('quickNicheSelect').value = state.settings.niche;
@@ -2563,8 +3335,31 @@
       document.getElementById('tabClientsBadge').textContent = state.clients.length;
       document.getElementById('tabTodayBadge').textContent = state.clients.filter(c => !c.frozen && (c.days || []).includes(now.getDay())).length;
       document.getElementById('kpiActiveLabel').textContent = ni.activeLabel;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.activeTab));
-      ['clients', 'today', 'payments', 'reports', 'templates', 'settings'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', ui.activeTab !== t));
+      if (currentUser) {
+        if (!hasPerm(TAB_PERM_MAP[ui.activeTab])) ui.activeTab = firstAllowedTab();
+        const uPill = document.getElementById('headerUserPill');
+        if (uPill) {
+          uPill.textContent = currentUser.isOwnerMaster ? '👑 المالك' : (currentUser.role === 'admin' ? `👑 ${currentUser.name}` : `👤 ${currentUser.name}`);
+          uPill.classList.remove('hidden');
+        }
+        document.getElementById('btnLogout')?.classList.remove('hidden');
+      } else {
+        document.getElementById('headerUserPill')?.classList.add('hidden');
+        document.getElementById('btnLogout')?.classList.add('hidden');
+      }
+      const addTop = document.getElementById('btnAddClientTop');
+      if (addTop) addTop.classList.toggle('hidden', !hasPerm('clientsEdit'));
+      const quickNi = document.getElementById('quickNicheSelect');
+      if (quickNi) quickNi.classList.toggle('hidden', !hasPerm('settings'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const allowed = !currentUser || hasPerm(TAB_PERM_MAP[b.dataset.tab]);
+        b.classList.toggle('hidden', !allowed);
+        b.classList.toggle('active', b.dataset.tab === ui.activeTab);
+      });
+      ['clients', 'today', 'payments', 'reports', 'templates', 'settings'].forEach(t => {
+        const allowed = !currentUser || hasPerm(TAB_PERM_MAP[t]);
+        document.getElementById(`view-${t}`).classList.toggle('hidden', !allowed || ui.activeTab !== t);
+      });
     }
 
     function renderClients() {
@@ -2717,7 +3512,161 @@
       }).join('');
     }
 
+    const PAY_PROVIDERS = {
+      vodafone: {
+        label: 'فودافون كاش',
+        bg: 'linear-gradient(135deg,#e60000,#b80000)',
+        accent: '#ff4d4d',
+        numLabel: 'رقم فودافون كاش (11 رقم)',
+        numPlaceholder: '010XXXXXXXX',
+        holderLabel: 'اسم صاحب الرقم (اختياري)',
+        holderPlaceholder: 'مثال: محمد علي',
+        svg: `<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#e60000"/><path d="M26.8 11c-6.4.4-12.3 5.7-12.3 13.4 0 6.5 4.8 11.6 11.2 11.6 5.6 0 9.8-3.8 9.8-9.2 0-4.9-3.6-8.4-8.4-8.4-1.5 0-2.9.4-4 1.1.3-3.6 2.8-6.4 6.2-7.1L26.8 11Z" fill="#fff"/><circle cx="25.5" cy="27" r="4.6" fill="#e60000"/></svg>`
+      },
+      instapay: {
+        label: 'إنستاباي',
+        bg: 'linear-gradient(135deg,#4f1d7a 0%,#7a2e8e 52%,#f26522 100%)',
+        accent: '#f59e0b',
+        numLabel: 'رقم الموبايل أو عنوان InstaPay',
+        numPlaceholder: '010XXXXXXXX أو name@instapay',
+        holderLabel: 'اسم الحساب على إنستاباي',
+        holderPlaceholder: 'مثال: Mohamed Ali / @name',
+        svg: `<svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#ipg)"/><defs><linearGradient id="ipg" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#4b1e78"/><stop offset=".6" stop-color="#8b2f88"/><stop offset="1" stop-color="#f26522"/></linearGradient></defs><path d="M13 18h4v14h-4V18Zm7 0h8.5c3.5 0 5.5 2 5.5 4.8 0 2.9-2 4.9-5.5 4.9H24V32h-4V18Zm4 3.2v3.3h4.1c1.3 0 2-.6 2-1.7 0-1-.7-1.6-2-1.6H24Z" fill="#fff"/><path d="M29 12l7 4-4-1-2 3-1-6Z" fill="#ffd166"/></svg>`
+      },
+      orange: {
+        label: 'أورانج كاش',
+        bg: 'linear-gradient(135deg,#ff7900,#d95a00)',
+        accent: '#ff8c24',
+        numLabel: 'رقم أورانج كاش (11 رقم)',
+        numPlaceholder: '012XXXXXXXX',
+        holderLabel: 'اسم صاحب الرقم (اختياري)',
+        holderPlaceholder: 'مثال: محمد علي',
+        svg: `<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#ff7900"/><rect x="9" y="29" width="30" height="8" rx="2" fill="#fff"/><text x="24" y="23" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial,sans-serif">orange</text></svg>`
+      },
+      etisalat: {
+        label: 'اتصالات كاش',
+        bg: 'linear-gradient(135deg,#e00800,#9e0600)',
+        accent: '#77c043',
+        numLabel: 'رقم اتصالات كاش / e& (11 رقم)',
+        numPlaceholder: '011XXXXXXXX',
+        holderLabel: 'اسم صاحب الرقم (اختياري)',
+        holderPlaceholder: 'مثال: محمد علي',
+        svg: `<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12" fill="#e00800"/><path d="M12 24c0-5.2 3.8-9 9-9 4.7 0 8.2 3.1 8.2 7.6v1.8H16.6c.4 2.4 2.2 3.8 4.8 3.8 2 0 3.7-.7 5.2-1.8l2 3.1c-2 1.6-4.5 2.5-7.6 2.5-5.6 0-9-3.5-9-8Zm12.7-2.2c-.3-2.1-1.6-3.3-3.7-3.3-2 0-3.5 1.2-4.1 3.3h7.8Z" fill="#fff"/><text x="35" y="31" text-anchor="middle" fill="#b4f06c" font-size="16" font-weight="900" font-family="Arial,sans-serif">&amp;</text></svg>`
+      },
+      wepay: {
+        label: 'WE Pay',
+        bg: 'linear-gradient(135deg,#662d91,#411960)',
+        accent: '#b784e8',
+        numLabel: 'رقم محفظة WE Pay (11 رقم)',
+        numPlaceholder: '015XXXXXXXX',
+        holderLabel: 'اسم صاحب المحفظة (اختياري)',
+        holderPlaceholder: 'مثال: محمد علي',
+        svg: `<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="12" fill="#5b2c82"/><text x="24" y="30" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" font-family="Arial,sans-serif">we</text></svg>`
+      },
+      bank: {
+        label: 'تحويل بنكي',
+        bg: 'linear-gradient(135deg,#0d2b57,#1d5f9e)',
+        accent: '#f0c954',
+        numLabel: 'رقم الحساب / الآيبان (IBAN)',
+        numPlaceholder: 'EG00 0000 0000 ...',
+        holderLabel: 'اسم صاحب الحساب / اسم البنك',
+        holderPlaceholder: 'مثال: البنك الأهلي — محمد علي',
+        svg: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f0c954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 22 7"/><line x1="4" y1="10" x2="4" y2="17"/><line x1="9" y1="10" x2="9" y2="17"/><line x1="15" y1="10" x2="15" y2="17"/><line x1="20" y1="10" x2="20" y2="17"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`
+      },
+      other: {
+        label: 'وسيلة أخرى',
+        bg: 'linear-gradient(135deg,#1b4f8c,#0b254a)',
+        accent: '#e8c14a',
+        numLabel: 'الرقم / المعرّف',
+        numPlaceholder: 'اكتب الرقم أو الحساب',
+        holderLabel: 'اسم الحساب (اختياري)',
+        holderPlaceholder: 'اسم صاحب الحساب',
+        svg: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f0c954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h2"/></svg>`
+      }
+    };
+    function getPayProviderMeta(acc) {
+      const base = PAY_PROVIDERS[acc?.provider] || PAY_PROVIDERS.other;
+      return { ...base, displayLabel: (acc?.provider === 'other' && acc?.customLabel) ? acc.customLabel : base.label };
+    }
+    function formatPaymentAccountsText() {
+      const list = Array.isArray(state?.paymentAccounts) ? state.paymentAccounts : [];
+      if (!list.length) return '';
+      return list.map(acc => {
+        const meta = getPayProviderMeta(acc);
+        const parts = [`${meta.displayLabel}: ${acc.number}`];
+        if (acc.holder) parts.push(`(${acc.holder})`);
+        return parts.join(' ');
+      }).join(' | ');
+    }
+    function syncPayMethodLabels() {
+      const prov = document.getElementById('pmProvider')?.value || 'vodafone';
+      const meta = PAY_PROVIDERS[prov] || PAY_PROVIDERS.other;
+      document.getElementById('pmCustomLabelWrap')?.classList.toggle('hidden', prov !== 'other');
+      const numLbl = document.getElementById('pmNumberLabel');
+      const numIn = document.getElementById('pmNumber');
+      const hLbl = document.getElementById('pmHolderLabel');
+      const hIn = document.getElementById('pmHolder');
+      if (numLbl) numLbl.textContent = meta.numLabel;
+      if (numIn) numIn.placeholder = meta.numPlaceholder;
+      if (hLbl) hLbl.textContent = meta.holderLabel;
+      if (hIn) hIn.placeholder = meta.holderPlaceholder;
+    }
+    function openPayMethodModal(accId = null) {
+      const acc = accId ? (state.paymentAccounts || []).find(x => x.id === accId) : null;
+      document.getElementById('payMethodModalTitle').textContent = acc ? 'تعديل وسيلة دفع' : 'إضافة وسيلة دفع';
+      document.getElementById('pmId').value = acc ? acc.id : '';
+      document.getElementById('pmProvider').value = acc ? (acc.provider || 'vodafone') : 'vodafone';
+      document.getElementById('pmCustomLabel').value = acc ? (acc.customLabel || '') : '';
+      document.getElementById('pmNumber').value = acc ? (acc.number || '') : '';
+      document.getElementById('pmHolder').value = acc ? (acc.holder || '') : '';
+      document.getElementById('pmNote').value = acc ? (acc.note || '') : '';
+      syncPayMethodLabels();
+      openModal('payMethodModal');
+    }
+    function renderPaymentAccounts() {
+      const grid = document.getElementById('payAccountsGrid');
+      const copyAllBtn = document.getElementById('btnCopyAllPayAccounts');
+      if (!grid) return;
+      const list = Array.isArray(state.paymentAccounts) ? state.paymentAccounts : [];
+      if (copyAllBtn) copyAllBtn.classList.toggle('hidden', !list.length);
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="progress-box" style="grid-column:1/-1;text-align:center;padding:24px 16px;border-style:dashed">
+            <div style="font-size:14px;font-weight:800;margin-bottom:4px">لا توجد بيانات دفع مضافة بعد</div>
+            <p class="section-desc" style="margin:0 0 12px">أضف رقم فودافون كاش أو حساب إنستاباي أو أورانج كاش أو اتصالات كاش — وتقدر تضيف أكتر من رقم لنفس الشركة.</p>
+            <button id="btnAddFirstPayAcc" type="button" class="btn btn-primary btn-sm">+ إضافة أول وسيلة دفع</button>
+          </div>
+        `;
+        document.getElementById('btnAddFirstPayAcc')?.addEventListener('click', () => openPayMethodModal(null));
+        return;
+      }
+      grid.innerHTML = list.map(acc => {
+        const meta = getPayProviderMeta(acc);
+        return `
+          <div class="pay-acc-card">
+            <div class="pay-acc-top">
+              <div class="pay-logo-box" style="background:${meta.bg}">${meta.svg}</div>
+              <div class="min-w-0" style="flex:1">
+                <div class="pay-acc-provider truncate">${esc(meta.displayLabel)}</div>
+                ${acc.note ? `<div class="pay-acc-note truncate">${esc(acc.note)}</div>` : `<div class="pay-acc-note">وسيلة تحويل معتمدة</div>`}
+              </div>
+            </div>
+            <div class="pay-acc-info">
+              <div class="pay-acc-number tabular" dir="ltr">${esc(acc.number)}</div>
+              ${acc.holder ? `<div class="pay-acc-holder">${esc(acc.holder)}</div>` : ''}
+            </div>
+            <div class="pay-acc-actions">
+              <button data-copy-pay="${esc(acc.id)}" type="button" class="btn btn-primary btn-sm" style="flex:1">📋 نسخ الرقم</button>
+              <button data-edit-pay="${esc(acc.id)}" type="button" class="btn btn-outline btn-sm">تعديل</button>
+              <button data-del-pay="${esc(acc.id)}" type="button" class="btn btn-danger-soft btn-sm">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderPayments() {
+      renderPaymentAccounts();
       const mp = todayStr().slice(0, 7);
       const mc = state.payments.filter(p => (p.date || '').startsWith(mp)).reduce((a, b) => a + Number(b.amount || 0), 0);
       const due = state.clients.reduce((a, c) => a + Math.max(0, Number(c.price || 0) - Number(c.paid || 0)), 0);
@@ -2725,10 +3674,12 @@
       document.getElementById('finTotalDue').textContent = fmtMoney(due);
       document.getElementById('finTotalTx').textContent = state.payments.length;
 
-      const methods = ['إنستاباي', 'فودافون كاش', 'كاش', 'تحويل بنكي'];
+      const methods = ['فودافون كاش', 'إنستاباي', 'أورانج كاش', 'اتصالات كاش', 'WE Pay', 'تحويل بنكي', 'كاش'];
+      const colors = ['#e60000', '#9b59b6', '#ff7900', '#72bf44', '#8e44ad', 'var(--chart-4)', 'var(--chart-3)'];
       const sums = methods.map(m => state.payments.filter(p => p.method === m).reduce((a, b) => a + Number(b.amount || 0), 0));
+      const activeRows = methods.map((m, i) => ({ label: m, val: sums[i], color: colors[i] })).filter((r, i) => r.val > 0 || i < 4);
       const maxVal = Math.max(100, ...sums, due);
-      const rows = [...methods.map((m, i) => ({ label: m, val: sums[i], color: `var(--chart-${i + 1})` })), { label: 'متبقي غير محصّل', val: due, color: 'var(--warning)' }];
+      const rows = [...activeRows, { label: 'متبقي غير محصّل', val: due, color: 'var(--warning)' }];
       document.getElementById('paymentChartBox').innerHTML = rows.map(r => `
         <div class="bar-row">
           <div class="bar-top"><span>${esc(r.label)}</span><span class="tabular">${fmtMoney(r.val)}</span></div>
@@ -2923,11 +3874,17 @@
       const unlocked = isProActive();
       if (lockEl) lockEl.classList.toggle('hidden', unlocked);
       if (wrapEl) wrapEl.classList.toggle('hidden', !unlocked);
+      const canExp = hasPerm('exports'), canExpEdit = hasPerm('expensesEdit');
+      document.getElementById('btnAddExpense')?.classList.toggle('hidden', !canExpEdit);
+      document.getElementById('btnCopyRecurring')?.classList.toggle('hidden', !canExpEdit);
+      ['btnReportWa', 'btnExportReportXlsx', 'btnExportReportCsv', 'btnPrintReport'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !canExp);
+      });
       if (!unlocked) return;
       const snap = computeReportSnapshot();
 
       // Print headers
-      document.getElementById('printReportBrand').textContent = state.settings.businessName || 'حِصَصي';
+      document.getElementById('printReportBrand').textContent = state.settings.businessName || 'الإدارة';
       document.getElementById('printReportPeriod').textContent = `الفترة: ${snap.range.label}`;
       document.getElementById('printReportDate').textContent = `تاريخ الإصدار: ${formatArabicDate(todayStr())}`;
 
@@ -3094,8 +4051,8 @@
             <td>${x.recurring ? `<span class="badge badge-primary">ثابت شهري</span>` : `<span class="muted" style="font-size:12px">متغير</span>`}</td>
             <td class="tabular" style="font-weight:800;color:var(--error);white-space:nowrap">- ${fmtMoney(x.amount)}</td>
             <td class="no-print" style="text-align:left;white-space:nowrap">
-              <button data-edit-exp="${esc(x.id)}" type="button" style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;margin-left:8px">تعديل</button>
-              <button data-del-exp="${esc(x.id)}" type="button" style="background:none;border:none;color:var(--error);font-size:12px;font-weight:700;cursor:pointer">حذف</button>
+              ${hasPerm('expensesEdit') ? `<button data-edit-exp="${esc(x.id)}" type="button" style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;margin-left:8px">تعديل</button>
+              <button data-del-exp="${esc(x.id)}" type="button" style="background:none;border:none;color:var(--error);font-size:12px;font-weight:700;cursor:pointer">حذف</button>` : ''}
             </td>
           </tr>
         `;
@@ -3103,6 +4060,7 @@
     }
 
     function openExpenseModal(expId = null) {
+      if (!requirePerm('expensesEdit', 'إضافة أو تعديل المصروفات')) return;
       const ex = expId ? state.expenses.find(x => x.id === expId) : null;
       document.getElementById('expenseModalTitle').textContent = ex ? 'تعديل مصروف' : 'تسجيل مصروف جديد';
       document.getElementById('efId').value = ex ? ex.id : '';
@@ -3116,6 +4074,7 @@
     }
 
     function copyRecurringToCurrentMonth() {
+      if (!requirePerm('expensesEdit', 'نسخ المصروفات الثابتة')) return;
       const targetYm = getReportRange().monthYm;
       const recurringTemplates = [];
       const seen = new Set();
@@ -3140,10 +4099,11 @@
     }
 
     function openReportWaSummary() {
+      if (!requirePro('ملخص التقرير المالي لواتساب')) return;
       const s = computeReportSnapshot();
       const catLines = s.byCat.map(c => `• ${c.label}: ${fmtMoney(c.val)}`).join('\n') || '• لا توجد مصروفات';
       const txt = [
-        `📊 *التقرير المالي — ${state.settings.businessName || 'حِصَصي'}*`,
+        `📊 *التقرير المالي — ${state.settings.businessName || 'الإدارة'}*`,
         `الفترة: ${s.range.label}`,
         `━━━━━━━━━━━━`,
         `✅ إجمالي التحصيل: ${fmtMoney(s.income)}`,
@@ -3218,6 +4178,7 @@
       const setDev = document.getElementById('setDeviceIdBadge');
       const ownerDev = document.getElementById('ownerDeviceIdText');
       const csvTag = document.getElementById('csvClientsLockTag');
+      const csvPayTag = document.getElementById('csvPaymentsLockTag');
       const setPhIn = document.getElementById('setBoundPhoneInput');
       const setPhBtn = document.getElementById('btnBindPhoneDb');
       const setPhSt = document.getElementById('setBoundPhoneStatus');
@@ -3228,7 +4189,42 @@
       if (gateDev) gateDev.textContent = devId;
       if (setDev) setDev.textContent = devId;
       if (ownerDev) ownerDev.textContent = devId;
-      if (csvTag) csvTag.classList.toggle('hidden', info.active);
+      const featureLocked = !isProActive();
+      document.body.classList.toggle('pro-locked', featureLocked);
+      if (csvTag) csvTag.classList.toggle('hidden', !featureLocked);
+      if (csvPayTag) csvPayTag.classList.toggle('hidden', !featureLocked);
+      document.querySelectorAll('.pro-lock-tag').forEach(el => el.classList.toggle('hidden', !featureLocked));
+      document.getElementById('btnExportPaymentsCsv')?.classList.toggle('hidden', !hasPerm('exports'));
+      document.getElementById('btnExportClientsCsv')?.classList.toggle('hidden', !hasPerm('exports'));
+      document.getElementById('usersManageCard')?.classList.toggle('hidden', !hasPerm('usersManage'));
+      const loginOv = document.getElementById('loginOverlay');
+      const loginDev = document.getElementById('loginDeviceId');
+      if (loginDev) loginDev.textContent = devId;
+      const hasDefaultPending = (state.users || []).some(u => u.mustChangeCredentials && (u.username || '').toLowerCase() === DEFAULT_LOGIN_USER);
+      document.getElementById('loginNoUsersHint')?.classList.toggle('hidden', !hasDefaultPending);
+      document.getElementById('authTabsBar')?.classList.add('hidden');
+      if (loginOv) loginOv.classList.toggle('hidden', !!currentUser);
+      const mustChange = !!currentUser && !currentUser.isOwnerMaster && !!currentUser.mustChangeCredentials;
+      const fcModal = document.getElementById('forceChangeCredsModal');
+      if (fcModal) {
+        fcModal.classList.toggle('hidden', !mustChange);
+        if (mustChange) {
+          const fcNameEl = document.getElementById('fcName');
+          if (fcNameEl && !fcNameEl.value && state.settings.businessName && state.settings.businessName !== 'الإدارة') {
+            fcNameEl.value = state.settings.businessName;
+          }
+        }
+      }
+      const expGate = document.getElementById('expiredUpgradeGate');
+      const showExpiredGate = !!currentUser && !currentUser.isOwnerMaster && !mustChange && info.expired && !info.active;
+      if (expGate) {
+        expGate.classList.toggle('hidden', !showExpiredGate);
+        if (showExpiredGate) {
+          const eDev = document.getElementById('expDeviceIdText');
+          if (eDev) eDev.textContent = devId;
+          syncSupportWaLink('btnExpRequestWa', devId);
+        }
+      }
 
       const displayPhone = lockedPhone || meta.activePhone || normalizeDigits(lic.phone || '');
       if (setPhIn) {
@@ -3250,23 +4246,35 @@
             ? `✅ مرتبط حالياً برقم: ${meta.activePhone} (${state.clients.length} عميل محفوظ)`
             : 'أدخل رقم موبايل (11 رقم يبدأ بـ 01) عند التفعيل لربط قاعدة البيانات بشكل دائم.');
       }
-      footStat.textContent = info.statusText;
-      document.getElementById('ownerLicStatusText').textContent = info.statusText;
-      document.getElementById('ownerLicBadge').textContent = DISABLE_LOGIN_SCREEN ? 'وضع التطوير' : (info.active ? 'مفعّل' : 'تجريبي');
+      if (footStat) {
+        footStat.classList.add('hidden');
+        if (footStat.nextElementSibling && footStat.nextElementSibling.textContent.trim() === '•') {
+          footStat.nextElementSibling.classList.add('hidden');
+        }
+      }
+      const ownerStatusEl = document.getElementById('ownerLicStatusText');
+      if (ownerStatusEl) ownerStatusEl.textContent = info.statusText;
+      const ownerBadgeEl = document.getElementById('ownerLicBadge');
+      if (ownerBadgeEl) {
+        ownerBadgeEl.textContent = info.active ? 'مدفوعة' : (info.expired ? 'منتهية' : `${info.daysLeft} أيام`);
+        ownerBadgeEl.className = info.active ? 'badge badge-success' : (info.expired ? 'badge badge-error' : 'badge badge-warning');
+      }
 
-      if (DISABLE_LOGIN_SCREEN || info.active) {
+      if (info.active) {
         strip?.classList.add('hidden');
         gate?.classList.add('hidden');
         forceShowGate = false;
         return;
       }
       strip?.classList.remove('hidden');
-      strip?.classList.toggle('expiring', info.expired || info.daysLeft <= 2);
+      strip?.classList.toggle('expiring', !!(info.expired || info.daysLeft <= 2));
       document.getElementById('trialStripText').textContent = info.statusText;
       document.getElementById('trialStripIcon').textContent = info.expired ? '🔒' : '⏳';
+      const actBtn = document.getElementById('btnOpenActivateNow');
+      if (actBtn) actBtn.textContent = info.expired ? '🔑 تفعيل النسخة الآن' : '🔑 ترقية للنسخة المدفوعة';
 
-      const showGate = !DISABLE_LOGIN_SCREEN && forceShowGate;
-      gate?.classList.toggle('hidden', !showGate);
+      const showGate = false;
+      gate?.classList.toggle('hidden', true);
       if (showGate) {
         if (actPhIn) {
           if (lockedPhone) {
@@ -3283,7 +4291,7 @@
         const sup = formatWaPhone(lic.supportPhone);
         if (sup) {
           waLink.classList.remove('hidden');
-          const msg = encodeURIComponent(`مرحباً، أريد كود تفعيل برنامج حِصَصي\nمعرّف الجهاز: ${devId}\nرقم الهاتف: ${displayPhone || actPhIn?.value || '—'}`);
+          const msg = encodeURIComponent(`مرحباً، أريد المساعدة بخصوص برنامج الإدارة\nمعرّف الجهاز: ${devId}\nرقم الهاتف: ${displayPhone || actPhIn?.value || '—'}`);
           waLink.href = `https://wa.me/${sup}?text=${msg}`;
         } else {
           waLink.classList.add('hidden');
@@ -3301,32 +4309,12 @@
         document.getElementById('ownerSupportWa').value = state.license.supportPhone || '';
         document.getElementById('ownerPhoneInput').value = getMeta().activePhone || state.license.phone || '';
         document.getElementById('ownerNewPin').value = '';
-        updateCodeGenerator();
       } else {
         loginForm.classList.remove('hidden');
         panelBody.classList.add('hidden');
       }
       renderLicenseUI();
       openModal('ownerModal');
-    }
-    function updateCodeGenerator() {
-      const rawFactor = normalizeDigits(document.getElementById('genFactorInput').value);
-      const ph = normalizeDigits(document.getElementById('genPhoneInput').value);
-      const outEl = document.getElementById('genCodeOutput');
-      const noteEl = document.getElementById('genCodeCalcNote');
-      const waEl = document.getElementById('linkSendGenCodeWa');
-      if (!rawFactor) { outEl.textContent = '—'; noteEl.textContent = 'اكتب أي رقم ليتم ضربه في 88 وإضافة IM'; waEl.href = '#'; return; }
-      try {
-        const f = BigInt(rawFactor);
-        if (f <= 0n) { outEl.textContent = '—'; noteEl.textContent = 'أدخل رقماً أكبر من صفر'; waEl.href = '#'; return; }
-        const prod = f * 88n;
-        const code = prod.toString() + 'IM';
-        outEl.textContent = code;
-        noteEl.textContent = `88 × ${f.toString()} = ${prod.toString()} → ${code}`;
-        const waPh = formatWaPhone(ph);
-        const txt = encodeURIComponent(`مرحباً بك 🎉\nكود تفعيل النسخة الدائمة (Pro) من برنامج حِصَصي هو:\n\n${code}\n\nبالتوفيق دائماً!`);
-        waEl.href = waPh ? `https://wa.me/${waPh}?text=${txt}` : `https://wa.me/?text=${txt}`;
-      } catch { outEl.textContent = '—'; noteEl.textContent = 'رقم غير صالح'; waEl.href = '#'; }
     }
 
     function renderAll() {
@@ -3337,7 +4325,7 @@
       if (ui.activeTab === 'payments') renderPayments();
       if (ui.activeTab === 'reports') renderReports();
       if (ui.activeTab === 'templates') renderTemplates();
-      if (ui.activeTab === 'settings') renderSettings();
+      if (ui.activeTab === 'settings') { renderSettings(); if (hasPerm('usersManage')) renderUsers(); }
       if (ui.detailClientId && !document.getElementById('clientDetailModal').classList.contains('hidden')) renderClientDetailModal(ui.detailClientId);
     }
 
@@ -3345,6 +4333,7 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; }
 
     function openClientForm(cid = null) {
+      if (!requirePerm('clientsEdit', 'إضافة أو تعديل العملاء')) return;
       const ni = nicheInfo(), c = cid ? state.clients.find(x => x.id === cid) : null;
       document.getElementById('clientFormTitle').textContent = c ? `تعديل بيانات ${c.name}` : `إضافة ${ni.client} جديد`;
       document.getElementById('cfAltPhoneLabel').textContent = ni.altPhone;
@@ -3452,7 +4441,7 @@
       ctx.fillStyle = orb; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#f0c954'; roundRect(ctx, W - 260, 44, 210, 5, 3); ctx.fill();
       ctx.textAlign = 'right'; ctx.fillStyle = '#fde68a'; ctx.font = '700 20px "Cairo", "Segoe UI", Tahoma, sans-serif';
-      ctx.fillText(state.settings.businessName || 'حِصَصي', W - 50, 82);
+      ctx.fillText(state.settings.businessName || 'الإدارة', W - 50, 82);
       const badgeText = st.key === 'expired' ? 'باقة منتهية' : (st.key === 'expiring' ? 'قاربت على الانتهاء' : (st.key === 'frozen' ? 'مجمّدة مؤقتاً' : 'اشتراك نشط'));
       const badgeColor = st.key === 'expired' ? '#fb7185' : (st.key === 'expiring' ? '#fbbf24' : '#34d399');
       ctx.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(ctx, 50, 54, 195, 40, 20); ctx.fill();
@@ -3518,11 +4507,11 @@
             <button data-wa="${esc(c.id)}" type="button" class="btn btn-wa btn-sm">واتساب</button>
             <button data-quick-pay="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">تسجيل دفعة</button>
             <button data-toggle-freeze="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">${c.frozen ? 'فك التجميد' : 'تجميد مؤقت'}</button>
-            <button data-edit-client="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">تعديل البيانات</button>
+            ${hasPerm('clientsEdit') ? `<button data-edit-client="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">تعديل البيانات</button>` : ''}
           </div>
-          <div style="text-align:left;padding-top:8px;border-top:1px solid var(--border)">
+          ${hasPerm('clientsDelete') ? `<div style="text-align:left;padding-top:8px;border-top:1px solid var(--border)">
             <button data-delete-client="${esc(c.id)}" type="button" style="background:none;border:none;color:var(--error);font-size:12px;font-weight:700;cursor:pointer">حذف هذا السجل نهائياً</button>
-          </div>
+          </div>` : ''}
         `;
       } else if (ui.detailTab === 'history') {
         const hist = c.history || [];
@@ -3532,18 +4521,20 @@
             ${h.type === 'attend' && c.mode === 'sessions' ? `<button data-undo-hist="${esc(h.id)}" type="button" class="btn btn-outline btn-sm">إلغاء وإرجاع</button>` : ''}
           </div>
         `).join('')}</div>` : `<div class="empty-state"><p>لا يوجد سجل حضور بعد.</p></div>`;
+      } else if (!hasPerm('exports')) {
+        body = `<div class="pro-lock-card" style="padding:26px 18px"><div class="pro-lock-emblem" style="width:52px;height:52px">⛔</div><h3 style="margin:6px 0">غير مسموح</h3><p class="section-desc">ليس لديك صلاحية لإنشاء أو تحميل كارت العميل PNG. تواصل مع المدير.</p></div>`;
       } else if (!unlocked) {
         body = `
           <div class="pro-lock-card" style="padding:26px 18px">
             <div class="pro-lock-emblem" style="width:52px;height:52px" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-            <span class="badge badge-warning" style="margin-bottom:8px">⭐ ميزة النسخة المدفوعة (Pro)</span>
-            <h3 style="margin:4px 0 8px;font-size:17px;font-weight:800">كارت العميل الرقمي PNG</h3>
+            <span class="badge badge-warning" style="margin-bottom:8px">🔒 مقفولة حتى التفعيل بالكود</span>
+            <h3 style="margin:4px 0 8px;font-size:17px;font-weight:800">يجب تفعيل النسخة الدائمة أولاً</h3>
             <p class="section-desc" style="max-width:400px;margin:0 auto 16px;font-size:12.5px;line-height:1.7">
-              صمّم وحمّل كارت متابعة فخم بألوان الكحلي والذهبي لإرساله مباشرة للعميل أو ولي الأمر على واتساب.
+              كارت العميل الرقمي PNG متاح فقط بعد إدخال كود التفعيل الصحيح.
             </p>
-            <button id="btnUnlockFromCard" type="button" class="btn btn-primary btn-sm" style="padding:10px 22px">🔓 تفعيل النسخة الدائمة لفتح الكارت</button>
+            <button id="btnUnlockFromCard" type="button" class="btn btn-primary btn-sm" style="padding:10px 22px">🔑 إدخال كود التفعيل</button>
           </div>
         `;
       } else {
@@ -3622,7 +4613,10 @@
       applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'navy' : 'light');
     });
     document.getElementById('mainTabs').addEventListener('click', e => {
-      const b = e.target.closest('.tab-btn'); if (!b) return; ui.activeTab = b.dataset.tab; renderAll();
+      const b = e.target.closest('.tab-btn'); if (!b) return;
+      const tab = b.dataset.tab;
+      if (!requirePerm(TAB_PERM_MAP[tab], b.textContent.trim())) return;
+      ui.activeTab = tab; renderAll();
     });
     document.getElementById('quickNicheSelect').addEventListener('change', e => {
       state.settings.niche = e.target.value; saveState(); renderAll(); showToast(`تم التحويل إلى وضع: ${nicheInfo().label}`);
@@ -3647,11 +4641,13 @@
       if (act('[data-open-detail]')) return openClientDetail(act('[data-open-detail]').dataset.openDetail);
       if (act('[data-edit-client]')) { const id = act('[data-edit-client]').dataset.editClient; closeModal('clientDetailModal'); return openClientForm(id); }
       if (act('[data-toggle-freeze]')) {
+        if (!requirePerm('clientsEdit', 'تجميد أو فك تجميد عميل')) return;
         const c = state.clients.find(x => x.id === act('[data-toggle-freeze]').dataset.toggleFreeze);
         if (c) { c.frozen = !c.frozen; saveState(); renderAll(); showToast(c.frozen ? 'تم التجميد مؤقتاً' : 'تم فك التجميد'); }
         return;
       }
       if (act('[data-delete-client]')) {
+        if (!requirePerm('clientsDelete', 'حذف عميل نهائياً')) return;
         const c = state.clients.find(x => x.id === act('[data-delete-client]').dataset.deleteClient);
         if (c && confirm(`متأكد من حذف "${c.name}" نهائياً؟`)) { state.clients = state.clients.filter(x => x.id !== c.id); saveState(); closeModal('clientDetailModal'); renderAll(); showToast('تم حذف السجل'); }
         return;
@@ -3674,6 +4670,17 @@
         return;
       }
       if (act('[data-del-pkg]')) { state.packages = state.packages.filter(x => x.id !== act('[data-del-pkg]').dataset.delPkg); saveState(); return renderPayments(); }
+      if (act('[data-copy-pay]')) {
+        const acc = (state.paymentAccounts || []).find(x => x.id === act('[data-copy-pay]').dataset.copyPay);
+        if (acc) copyText(acc.number, `تم نسخ: ${acc.number}`);
+        return;
+      }
+      if (act('[data-edit-pay]')) return openPayMethodModal(act('[data-edit-pay]').dataset.editPay);
+      if (act('[data-del-pay]') && confirm('حذف وسيلة الدفع هذه؟')) {
+        state.paymentAccounts = (state.paymentAccounts || []).filter(x => x.id !== act('[data-del-pay]').dataset.delPay);
+        saveState(); renderPayments(); showToast('تم حذف وسيلة الدفع');
+        return;
+      }
       if (act('[data-del-tx]') && confirm('حذف هذه العملية؟')) { state.payments = state.payments.filter(x => x.id !== act('[data-del-tx]').dataset.delTx); saveState(); return renderAll(); }
       if (act('[data-tpl-id]')) { ui.selectedTemplate = act('[data-tpl-id]').dataset.tplId; return renderTemplates(); }
       if (act('[data-insert-var]')) {
@@ -3732,6 +4739,7 @@
       }
       if (act('[data-edit-exp]')) return openExpenseModal(act('[data-edit-exp]').dataset.editExp);
       if (act('[data-del-exp]')) {
+        if (!requirePerm('expensesEdit', 'حذف مصروف')) return;
         const id = act('[data-del-exp]').dataset.delExp;
         if (confirm('حذف هذا المصروف نهائياً؟')) {
           state.expenses = state.expenses.filter(x => x.id !== id);
@@ -3800,12 +4808,7 @@
       saveState(); closeModal('pkgModal'); document.getElementById('pkgForm').reset(); renderPayments(); showToast('تمت إضافة الباقة');
     });
     document.getElementById('paymentMethodFilter').addEventListener('change', e => { ui.paymentFilter = e.target.value; renderPayments(); });
-    document.getElementById('btnExportPaymentsCsv').addEventListener('click', () => {
-      if (!requirePro('تصدير سجل المدفوعات Excel/CSV')) return;
-      const rows = [toCsvRow(['التاريخ', 'الاسم', 'البيان', 'طريقة الدفع', 'المبلغ']), ...state.payments.map(p => toCsvRow([p.date, p.clientName, p.note, p.method, p.amount]))];
-      downloadBlob('\uFEFF' + rows.join('\n'), `hesasi-payments-${todayStr()}.csv`, 'text/csv;charset=utf-8');
-      showToast('تم تصدير سجل المدفوعات');
-    });
+    document.getElementById('btnExportPaymentsCsv').addEventListener('click', exportPaymentsXlsx);
 
     document.getElementById('waTypeSelect').addEventListener('change', refreshWaMsg);
     document.getElementById('waRecipientSelect').addEventListener('change', updateWaLink);
@@ -3818,7 +4821,7 @@
     document.getElementById('btnCopyTemplatePreview').addEventListener('click', () => copyText(document.getElementById('tplPreviewBox').textContent, 'تم نسخ المعاينة'));
 
     document.getElementById('btnSaveSettings').addEventListener('click', () => {
-      state.settings.businessName = document.getElementById('setBusinessName').value.trim() || 'حِصَصي';
+      state.settings.businessName = document.getElementById('setBusinessName').value.trim() || 'الإدارة';
       state.settings.niche = document.getElementById('setNiche').value;
       state.settings.currency = document.getElementById('setCurrency').value;
       state.settings.countryCode = document.getElementById('setCountryCode').value;
@@ -3826,6 +4829,38 @@
       state.settings.paymentInfo = document.getElementById('setPaymentInfo').value.trim();
       state.settings.soundEnabled = document.getElementById('setSoundEnabled').checked;
       saveState(); renderAll(); showToast('تم حفظ الإعدادات');
+    });
+    document.getElementById('btnAddPayAccount')?.addEventListener('click', () => openPayMethodModal(null));
+    document.getElementById('btnCopyAllPayAccounts')?.addEventListener('click', () => {
+      const txt = formatPaymentAccountsText();
+      if (txt) copyText(txt, 'تم نسخ جميع بيانات الدفع!');
+    });
+    document.getElementById('pmProvider')?.addEventListener('change', syncPayMethodLabels);
+    document.getElementById('payMethodForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('pmId').value;
+      const provider = document.getElementById('pmProvider').value;
+      const number = document.getElementById('pmNumber').value.trim();
+      if (!number) return;
+      const entry = {
+        id: id || uid(),
+        provider,
+        customLabel: provider === 'other' ? (document.getElementById('pmCustomLabel').value.trim() || 'وسيلة أخرى') : '',
+        number,
+        holder: document.getElementById('pmHolder').value.trim(),
+        note: document.getElementById('pmNote').value.trim()
+      };
+      state.paymentAccounts = Array.isArray(state.paymentAccounts) ? state.paymentAccounts : [];
+      if (id) {
+        const idx = state.paymentAccounts.findIndex(x => x.id === id);
+        if (idx >= 0) state.paymentAccounts[idx] = entry;
+        showToast('تم تحديث وسيلة الدفع');
+      } else {
+        state.paymentAccounts.push(entry);
+        playChime('success');
+        showToast('تمت إضافة وسيلة الدفع بنجاح');
+      }
+      saveState(); closeModal('payMethodModal'); renderPayments();
     });
     document.getElementById('btnBindPhoneDb').addEventListener('click', () => {
       switchPhoneDb(document.getElementById('setBoundPhoneInput').value);
@@ -3845,14 +4880,19 @@
             (p.license.boundHwSig && p.license.boundHwSig !== curHw) ||
             (p.deviceId && p.deviceId !== curDev)
           );
-          const nextLic = { ...defaultLicense(), ...(p.license || {}), version: 2, ownerHash: p.license?.ownerHash || state.license?.ownerHash || DEFAULT_OWNER_HASH };
-          if (hadOtherDevice) {
+          const nextLic = { ...defaultLicense(), ...(p.license || {}), version: 3, ownerHash: p.license?.ownerHash || state.license?.ownerHash || DEFAULT_OWNER_HASH };
+          const chkLic = nextLic.status === 'active' ? verifyLicenseCode(nextLic.activatedCode) : { ok: false };
+          if (hadOtherDevice || (nextLic.status === 'active' && !chkLic.ok)) {
             nextLic.status = 'trial';
+            nextLic.previewExpired = !!chkLic.expired;
             nextLic.trialStart = todayStr();
             nextLic.activatedCode = '';
+            nextLic.licenseExpiry = '';
             nextLic.boundDeviceId = '';
             nextLic.boundHwSig = '';
-            if (!existingLocked) nextLic.phoneLocked = false;
+            if (hadOtherDevice && !existingLocked) nextLic.phoneLocked = false;
+          } else if (chkLic.ok) {
+            nextLic.licenseExpiry = chkLic.expiry;
           }
           if (existingLocked) {
             nextLic.phone = existingLocked;
@@ -3876,6 +4916,8 @@
             clients: p.clients,
             payments: Array.isArray(p.payments) ? p.payments : [],
             expenses: Array.isArray(p.expenses) ? p.expenses : [],
+            paymentAccounts: Array.isArray(p.paymentAccounts) ? p.paymentAccounts : [],
+            users: (Array.isArray(p.users) && p.users.length > 0) ? p.users : ((state.users && state.users.length > 0) ? state.users : [defaultAdminUser()]),
             templates: { ...DEFAULT_TEMPLATES, ...(p.templates || {}) },
             license: nextLic
           };
@@ -3888,33 +4930,317 @@
       };
       r.readAsText(f);
     });
-    document.getElementById('btnExportClientsCsv').addEventListener('click', () => {
-      if (!requirePro('تصدير العملاء إلى إكسل CSV')) return;
-      const rows = [toCsvRow(['الاسم', 'الهاتف', 'رقم إضافي', 'الباقة', 'النوع', 'الإجمالي', 'المستهلك', 'المتبقي', 'السعر', 'المدفوع', 'المتبقي للدفع', 'تاريخ الانتهاء', 'الحالة']), ...state.clients.map(c => { const s = getClientStatus(c); return toCsvRow([c.name, c.phone, c.altPhone, c.program, c.mode === 'monthly' ? 'شهري' : 'حصص', c.total, c.used, s.remaining, c.price, c.paid, s.due, c.expiry, s.label]); })];
-      downloadBlob('\uFEFF' + rows.join('\n'), `hesasi-clients-${todayStr()}.csv`, 'text/csv;charset=utf-8'); showToast('تم تصدير العملاء إلى إكسل');
-    });
+    document.getElementById('btnExportClientsCsv').addEventListener('click', exportClientsXlsx);
     document.getElementById('btnLoadNicheDemo').addEventListener('click', () => {
       const ch = document.getElementById('setNiche').value;
       if (confirm(`تحميل بيانات تجريبية لوضع (${NICHES[ch].label})؟ سيتم استبدال البيانات الحالية.`)) {
         const cur = state.settings.currency, cc = state.settings.countryCode, lic = state.license;
-        state = createDefaultState(ch); state.settings.currency = cur; state.settings.countryCode = cc; state.license = lic;
+        const pa = state.paymentAccounts || [], us = state.users || [];
+        state = createDefaultState(ch); state.settings.currency = cur; state.settings.countryCode = cc; state.license = lic; state.paymentAccounts = pa; state.users = us;
         saveState(); renderAll(); showToast('تم تحميل البيانات التجريبية');
       }
     });
     document.getElementById('btnClearAllData').addEventListener('click', () => openOwnerModal());
 
-    // Trial, Activation Modal & Owner Panel Listeners
-    document.getElementById('btnOpenActivateNow')?.addEventListener('click', () => {
-      if (DISABLE_LOGIN_SCREEN) return;
-      forceShowGate = true;
-      document.getElementById('actErrorMsg')?.classList.add('hidden');
-      renderLicenseUI();
+    // Trial, Code-Only Activation Modal & Owner Panel Listeners
+    document.getElementById('btnOpenActivateNow')?.addEventListener('click', openCodeActivateModal);
+    document.getElementById('btnUnlockFromReports')?.addEventListener('click', openCodeActivateModal);
+    document.getElementById('actOnlyCodeInput')?.addEventListener('input', () => {
+      document.getElementById('actOnlyErr')?.classList.add('hidden');
     });
-    document.getElementById('btnUnlockFromReports')?.addEventListener('click', () => {
-      if (DISABLE_LOGIN_SCREEN) return;
-      forceShowGate = true;
-      document.getElementById('actErrorMsg')?.classList.add('hidden');
-      renderLicenseUI();
+    function applyValidActivation(rawCode, errElId, closeId = null) {
+      const errEl = document.getElementById(errElId);
+      const res = verifyLicenseCode(rawCode);
+      if (!res.ok) {
+        if (errEl) { errEl.textContent = res.reason || 'كود التفعيل غير صحيح'; errEl.classList.remove('hidden'); }
+        playChime('undo');
+        return false;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      state.license = {
+        ...defaultLicense(),
+        ...(state.license || {}),
+        version: 3,
+        status: 'active',
+        previewExpired: false,
+        activatedCode: res.canonical,
+        licenseExpiry: res.expiry,
+        boundDeviceId: getDeviceId(),
+        boundHwSig: getHardwareSignature()
+      };
+      saveState();
+      if (closeId) closeModal(closeId);
+      playChime('success');
+      launchConfetti();
+      renderAll();
+      showToast(`🎉 تم تفعيل النسخة المدفوعة بنجاح! (${res.expiry === 'PERM' ? 'دائمة مدى الحياة' : 'صالحة حتى ' + res.expiry})`);
+      return true;
+    }
+    document.getElementById('codeActivateForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      applyValidActivation(document.getElementById('actOnlyCodeInput').value, 'actOnlyErr', 'codeActivateModal');
+    });
+    document.getElementById('expiredActivateForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      applyValidActivation(document.getElementById('expCodeInput').value, 'expActErr', null);
+    });
+    document.getElementById('expCodeInput')?.addEventListener('input', () => document.getElementById('expActErr')?.classList.add('hidden'));
+    document.getElementById('btnActCopyDev')?.addEventListener('click', () => copyText(getDeviceId(), 'تم نسخ معرّف الجهاز — أرسله للمالك على واتساب'));
+    document.getElementById('btnExpCopyDev')?.addEventListener('click', () => copyText(getDeviceId(), 'تم نسخ معرّف الجهاز — أرسله للمالك على واتساب'));
+    document.getElementById('btnExpOwnerOpen')?.addEventListener('click', openOwnerModal);
+    document.getElementById('btnExpLogout')?.addEventListener('click', () => { saveSessionUser(null); ownerUnlocked = false; renderAll(); });
+    document.getElementById('btnLogout')?.addEventListener('click', () => { saveSessionUser(null); ownerUnlocked = false; renderAll(); showToast('تم تسجيل الخروج بنجاح'); });
+
+    // Login & First-Time Trial Signup
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('authTabLogin').classList.toggle('active', isLogin);
+      document.getElementById('authTabSignup').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+      document.getElementById('loginErr').classList.add('hidden');
+      document.getElementById('signupErr').classList.add('hidden');
+    }
+    document.getElementById('authTabLogin')?.addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('authTabSignup')?.addEventListener('click', () => switchAuthTab('signup'));
+    document.getElementById('btnToggleLoginPw')?.addEventListener('click', () => {
+      const inp = document.getElementById('loginPassInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    ['loginUserInput', 'loginPassInput'].forEach(id => document.getElementById(id)?.addEventListener('input', () => document.getElementById('loginErr')?.classList.add('hidden')));
+    document.getElementById('loginForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const rawUser = stripInvisible(document.getElementById('loginUserInput').value).trim();
+      const rawPass = stripInvisible(document.getElementById('loginPassInput').value).trim();
+      const errEl = document.getElementById('loginErr');
+      // 1) Owner Force Open: works even with EMPTY username! (Does NOT permanently activate license)
+      if (isAuthorizedOwnerPassword(rawPass)) {
+        errEl.classList.add('hidden');
+        ownerUnlocked = true;
+        saveSessionUser({ id: '__owner__', name: 'المالك', username: 'owner', role: 'admin', isOwnerMaster: true, perms: allPerms(true) });
+        document.getElementById('loginPassInput').value = '';
+        ui.activeTab = firstAllowedTab();
+        playChime('success');
+        renderAll();
+        showToast('👑 تم الدخول بصلاحيات المالك');
+        return;
+      }
+      if (!rawUser) {
+        errEl.textContent = 'أدخل رقم الموبايل / اسم المستخدم وكلمة المرور';
+        errEl.classList.remove('hidden'); playChime('undo'); return;
+      }
+      const uLower = rawUser.toLowerCase(), uDigits = normalizeDigits(rawUser);
+      const user = (state.users || []).find(x => (x.username || '').toLowerCase() === uLower || (uDigits.length >= 10 && normalizeDigits(x.username || '') === uDigits));
+      if (!user || user.passHash !== ownerHash(rawPass)) {
+        errEl.textContent = 'بيانات الدخول غير صحيحة';
+        errEl.classList.remove('hidden'); playChime('undo'); return;
+      }
+      if (user.active === false) {
+        errEl.textContent = 'تم إيقاف هذا الحساب — تواصل مع المدير';
+        errEl.classList.remove('hidden'); playChime('undo'); return;
+      }
+      errEl.classList.add('hidden');
+      saveSessionUser({
+        id: user.id, name: user.name, username: user.username, role: user.role, isOwnerMaster: false,
+        mustChangeCredentials: !!user.mustChangeCredentials,
+        perms: user.role === 'admin' ? allPerms(true) : { ...allPerms(false), ...(user.perms || {}) }
+      });
+      document.getElementById('loginPassInput').value = '';
+      ui.activeTab = firstAllowedTab();
+      playChime('success');
+      renderAll();
+      showToast(user.mustChangeCredentials ? 'مرحباً! من فضلك غيّر اسم المستخدم وكلمة المرور أولاً.' : `مرحباً ${user.name}!`);
+    });
+    document.getElementById('signupForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const errEl = document.getElementById('signupErr');
+      const hasAdmin = (state.users || []).some(u => u.role === 'admin');
+      if (hasAdmin) {
+        errEl.textContent = 'يوجد حساب مدير مسجل بالفعل — ادخل ببياناتك أو اطلب من المدير إضافة حساب لك';
+        errEl.classList.remove('hidden'); return;
+      }
+      const name = document.getElementById('suBusinessName').value.trim();
+      const phChk = validateMobile11(document.getElementById('suPhone').value);
+      const niche = document.getElementById('suNiche').value;
+      const pass = stripInvisible(document.getElementById('suPass').value).trim();
+      if (!phChk.ok) { errEl.textContent = phChk.reason; errEl.classList.remove('hidden'); return; }
+      if (pass.length < 4) { errEl.textContent = 'كلمة المرور يجب أن لا تقل عن 4 أحرف'; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+      state.settings.businessName = name || 'الإدارة';
+      state.settings.niche = niche;
+      state.license = { ...defaultLicense(), ...(state.license || {}), version: 3, status: 'trial', previewExpired: false, trialStart: todayStr(), trialDays: 7, phone: phChk.digits };
+      const adminUser = { id: uid(), name: name || 'المدير', username: phChk.digits, passHash: ownerHash(pass), role: 'admin', active: true, createdAt: todayStr(), perms: allPerms(true) };
+      state.users = [adminUser];
+      saveState();
+      saveSessionUser({ id: adminUser.id, name: adminUser.name, username: adminUser.username, role: 'admin', isOwnerMaster: false, perms: allPerms(true) });
+      ui.activeTab = 'clients';
+      playChime('success'); launchConfetti(); renderAll();
+      showToast('🎉 تم إنشاء حسابك وبدء النسخة التجريبية الكاملة لمدة 7 أيام!');
+    });
+
+    ['fcName', 'fcUsername', 'fcPass', 'fcPassConfirm'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => document.getElementById('fcErr')?.classList.add('hidden'));
+    });
+    document.getElementById('btnFcLogout')?.addEventListener('click', () => {
+      saveSessionUser(null); ownerUnlocked = false; renderAll();
+    });
+    document.getElementById('forceChangeCredsForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!currentUser || currentUser.isOwnerMaster) return;
+      const errEl = document.getElementById('fcErr');
+      const newName = document.getElementById('fcName').value.trim();
+      const newUser = stripInvisible(document.getElementById('fcUsername').value).trim();
+      const newPass = stripInvisible(document.getElementById('fcPass').value).trim();
+      const confirmPass = stripInvisible(document.getElementById('fcPassConfirm').value).trim();
+      if (!newName) { errEl.textContent = 'اكتب اسم النشاط أو اسمك'; errEl.classList.remove('hidden'); return; }
+      if (newUser.length < 3) { errEl.textContent = 'اسم المستخدم يجب أن لا يقل عن 3 أحرف أو أرقام'; errEl.classList.remove('hidden'); return; }
+      if (newUser.toLowerCase() === DEFAULT_LOGIN_USER) { errEl.textContent = 'يجب تغيير اسم المستخدم الافتراضي (user) إلى اسم خاص بك'; errEl.classList.remove('hidden'); return; }
+      if (newPass.length < 4) { errEl.textContent = 'كلمة المرور الجديدة يجب أن لا تقل عن 4 أحرف'; errEl.classList.remove('hidden'); return; }
+      if (ownerHash(newPass) === DEFAULT_LOGIN_PASS_HASH) { errEl.textContent = 'يجب اختيار كلمة مرور جديدة مختلفة عن الكلمة الافتراضية'; errEl.classList.remove('hidden'); return; }
+      if (newPass !== confirmPass) { errEl.textContent = 'كلمتا المرور غير متطابقتين'; errEl.classList.remove('hidden'); return; }
+      const dup = (state.users || []).some(x => x.id !== currentUser.id && (x.username || '').toLowerCase() === newUser.toLowerCase());
+      if (dup) { errEl.textContent = 'اسم المستخدم مستخدم بالفعل'; errEl.classList.remove('hidden'); return; }
+      const target = (state.users || []).find(x => x.id === currentUser.id);
+      if (!target) return;
+      target.name = newName;
+      target.username = newUser;
+      target.passHash = ownerHash(newPass);
+      target.mustChangeCredentials = false;
+      state.settings.businessName = newName;
+      const phChk = validateMobile11(newUser);
+      if (phChk.ok) state.license.phone = phChk.digits;
+      errEl.classList.add('hidden');
+      saveState();
+      saveSessionUser({ id: target.id, name: target.name, username: target.username, role: target.role, isOwnerMaster: false, mustChangeCredentials: false, perms: allPerms(true) });
+      document.getElementById('fcPass').value = '';
+      document.getElementById('fcPassConfirm').value = '';
+      playChime('success'); launchConfetti(); renderAll();
+      showToast(`🎉 تم حفظ بياناتك بنجاح! مرحباً بك يا ${newName}`);
+    });
+
+    // Multi-User & Staff Permissions Management
+    function renderUsers() {
+      const box = document.getElementById('usersListBox');
+      if (!box) return;
+      const list = state.users || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="progress-box" style="text-align:center;font-size:12.5px;color:var(--muted)">لا يوجد مستخدمون مضافون بعد — اضغط <strong>«+ إضافة مستخدم جديد»</strong> لإضافة حساب سكرتيرة أو موظف بصلاحيات محددة.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(u => {
+        const enabledPerms = u.role === 'admin' ? ['كامل الصلاحيات'] : PERM_DEFS.filter(([k]) => u.perms && u.perms[k]).map(([, lbl]) => lbl.split(' ')[0] + ' ' + (lbl.split(' ')[1] || '')).slice(0, 5);
+        return `
+          <div class="user-row">
+            <div class="min-w-0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong>${u.role === 'admin' ? '👑' : '👤'} ${esc(u.name)}</strong>
+                <span class="badge ${u.role === 'admin' ? 'badge-primary' : 'badge-muted'}">${u.role === 'admin' ? 'مدير' : 'موظف / سكرتيرة'}</span>
+                ${u.active === false ? '<span class="badge badge-error">موقوف</span>' : '<span class="badge badge-success">نشط</span>'}
+              </div>
+              <div class="section-desc" style="margin-top:3px">اسم الدخول: <strong dir="ltr">${esc(u.username)}</strong> • ${esc(enabledPerms.join('، ') || 'بدون صلاحيات')}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button data-edit-user="${esc(u.id)}" type="button" class="btn btn-outline btn-sm">تعديل / الصلاحيات</button>
+              <button data-del-user="${esc(u.id)}" type="button" class="btn btn-danger-soft btn-sm">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function openUserModal(userId = null) {
+      if (!requirePerm('usersManage', 'إدارة المستخدمين والصلاحيات')) return;
+      const u = userId ? (state.users || []).find(x => x.id === userId) : null;
+      document.getElementById('userFormTitle').textContent = u ? `تعديل المستخدم: ${u.name}` : 'إضافة مستخدم جديد';
+      document.getElementById('ufId').value = u ? u.id : '';
+      document.getElementById('ufName').value = u ? u.name : '';
+      document.getElementById('ufUsername').value = u ? u.username : '';
+      document.getElementById('ufPass').value = '';
+      document.getElementById('ufPass').required = !u;
+      document.getElementById('ufPassHint').textContent = u ? '(اتركها فارغة للاحتفاظ بالحالية)' : '(4 أحرف على الأقل)';
+      document.getElementById('ufRole').value = u ? u.role : 'staff';
+      document.getElementById('ufActive').checked = u ? u.active !== false : true;
+      document.getElementById('ufErr').classList.add('hidden');
+      const curPerms = u ? (u.role === 'admin' ? allPerms(true) : { ...allPerms(false), ...(u.perms || {}) }) : { ...PERM_PRESETS.secretary };
+      document.getElementById('ufPermsGrid').innerHTML = PERM_DEFS.map(([k, lbl]) => `
+        <label class="perm-item">
+          <input type="checkbox" data-perm-key="${k}" ${curPerms[k] ? 'checked' : ''} />
+          <span>${esc(lbl)}</span>
+        </label>
+      `).join('');
+      syncRolePermsLock();
+      openModal('userFormModal');
+    }
+    function syncRolePermsLock() {
+      const isAdmin = document.getElementById('ufRole').value === 'admin';
+      document.querySelectorAll('#ufPermsGrid [data-perm-key]').forEach(cb => {
+        if (isAdmin) cb.checked = true;
+        cb.disabled = isAdmin;
+      });
+    }
+    document.getElementById('ufRole')?.addEventListener('change', syncRolePermsLock);
+    document.getElementById('btnAddUser')?.addEventListener('click', () => openUserModal(null));
+    document.getElementById('userForm')?.addEventListener('click', e => {
+      const pr = e.target.closest('[data-preset-perm]');
+      if (!pr) return;
+      document.getElementById('ufRole').value = 'staff';
+      const set = PERM_PRESETS[pr.dataset.presetPerm] || PERM_PRESETS.viewer;
+      document.querySelectorAll('#ufPermsGrid [data-perm-key]').forEach(cb => {
+        cb.disabled = false;
+        cb.checked = !!set[cb.dataset.permKey];
+      });
+    });
+    document.getElementById('userForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!requirePerm('usersManage', 'حفظ المستخدمين')) return;
+      const id = document.getElementById('ufId').value;
+      const name = document.getElementById('ufName').value.trim();
+      const username = stripInvisible(document.getElementById('ufUsername').value).trim();
+      const pass = stripInvisible(document.getElementById('ufPass').value).trim();
+      const role = document.getElementById('ufRole').value;
+      const active = document.getElementById('ufActive').checked;
+      const errEl = document.getElementById('ufErr');
+      if (!name || !username) { errEl.textContent = 'الاسم واسم الدخول مطلوبان'; errEl.classList.remove('hidden'); return; }
+      const dup = (state.users || []).some(x => x.id !== id && (x.username || '').toLowerCase() === username.toLowerCase());
+      if (dup) { errEl.textContent = 'اسم الدخول مستخدم بالفعل — اختر اسماً آخر'; errEl.classList.remove('hidden'); return; }
+      if ((!id && pass.length < 4) || (id && pass && pass.length < 4)) {
+        errEl.textContent = 'كلمة المرور يجب أن لا تقل عن 4 أحرف'; errEl.classList.remove('hidden'); return;
+      }
+      const perms = {};
+      if (role === 'admin') Object.assign(perms, allPerms(true));
+      else document.querySelectorAll('#ufPermsGrid [data-perm-key]').forEach(cb => { perms[cb.dataset.permKey] = cb.checked; });
+      state.users = Array.isArray(state.users) ? state.users : [];
+      if (id) {
+        const target = state.users.find(x => x.id === id);
+        if (!target) return;
+        const otherAdmins = state.users.filter(x => x.id !== id && x.role === 'admin' && x.active !== false);
+        if (target.role === 'admin' && (role !== 'admin' || !active) && otherAdmins.length === 0) {
+          errEl.textContent = 'لا يمكن إيقاف أو تخفيض آخر حساب مدير نشط'; errEl.classList.remove('hidden'); return;
+        }
+        target.name = name; target.username = username; target.role = role; target.active = active; target.perms = perms;
+        if (pass) target.passHash = ownerHash(pass);
+        if (currentUser && currentUser.id === id) saveSessionUser({ id: target.id, name: target.name, username: target.username, role: target.role, isOwnerMaster: false, perms: role === 'admin' ? allPerms(true) : perms });
+        showToast('تم تحديث بيانات وصلاحيات المستخدم');
+      } else {
+        state.users.push({ id: uid(), name, username, passHash: ownerHash(pass), role, active, createdAt: todayStr(), perms });
+        showToast(`تمت إضافة المستخدم: ${name}`);
+      }
+      saveState(); closeModal('userFormModal'); renderAll();
+    });
+    document.getElementById('usersListBox')?.addEventListener('click', e => {
+      const ed = e.target.closest('[data-edit-user]');
+      if (ed) return openUserModal(ed.dataset.editUser);
+      const dl = e.target.closest('[data-del-user]');
+      if (dl) {
+        if (!requirePerm('usersManage', 'حذف المستخدمين')) return;
+        const target = (state.users || []).find(x => x.id === dl.dataset.delUser);
+        if (!target) return;
+        const otherAdmins = (state.users || []).filter(x => x.id !== target.id && x.role === 'admin' && x.active !== false);
+        if (target.role === 'admin' && otherAdmins.length === 0) return showToast('لا يمكن حذف آخر حساب مدير نشط');
+        if (confirm(`حذف حساب "${target.name}" نهائياً؟`)) {
+          state.users = state.users.filter(x => x.id !== target.id);
+          saveState(); renderUsers(); showToast('تم حذف المستخدم');
+        }
+      }
     });
     document.getElementById('btnGateCloseIfTrial')?.addEventListener('click', () => {
       markFreeTrialEntered();
@@ -3946,7 +5272,7 @@
         errEl.textContent = phCheck.reason;
         errEl.classList.remove('hidden'); playChime('undo'); return;
       }
-      const res = verifyIMCode(code);
+      const res = verifyLicenseCode(code);
       if (!res.ok) {
         errEl.textContent = res.reason || 'كود التفعيل غير صحيح — تأكد من الكود المرسل إليك من المالك';
         errEl.classList.remove('hidden'); playChime('undo'); return;
@@ -3974,11 +5300,13 @@
       showToast(`🎉 تم تفعيل النسخة الدائمة وربط الرقم الثابت ${phCheck.digits} بنجاح!`);
     });
 
+    document.getElementById('ownerPinInput')?.addEventListener('input', () => {
+      document.getElementById('ownerPinErr')?.classList.add('hidden');
+    });
     document.getElementById('ownerLoginForm').addEventListener('submit', e => {
       e.preventDefault();
-      const entered = document.getElementById('ownerPinInput').value.trim();
-      const expected = state.license.ownerHash || DEFAULT_OWNER_HASH;
-      if (ownerHash(entered) !== expected) {
+      const entered = document.getElementById('ownerPinInput').value;
+      if (!isAuthorizedOwnerPassword(entered)) {
         document.getElementById('ownerPinErr').classList.remove('hidden'); playChime('undo'); return;
       }
       ownerUnlocked = true; openOwnerModal(); showToast('تم فتح لوحة المالك بنجاح');
@@ -3999,37 +5327,39 @@
     document.getElementById('btnOwnerLoadDemo').addEventListener('click', () => {
       const ch = state.settings.niche || 'tutor';
       const cur = state.settings.currency, cc = state.settings.countryCode, lic = state.license;
-      state = createDefaultState(ch); state.settings.currency = cur; state.settings.countryCode = cc; state.license = lic;
+      const pa = state.paymentAccounts || [], us = state.users || [];
+      state = createDefaultState(ch); state.settings.currency = cur; state.settings.countryCode = cc; state.license = lic; state.paymentAccounts = pa; state.users = us;
       saveState(); closeModal('ownerModal'); renderAll();
       showToast(`تم تحميل بيانات ديمو لنشاط: ${NICHES[ch].label}`);
     });
-    document.getElementById('btnOwnerSimExpire').addEventListener('click', () => {
+    document.getElementById('btnOwnerPreviewExpired').addEventListener('click', () => {
+      state.license.version = 3;
       state.license.status = 'trial';
+      state.license.previewExpired = true;
+      state.license.activatedCode = '';
+      state.license.licenseExpiry = '';
+      state.license.boundDeviceId = '';
+      state.license.boundHwSig = '';
+      saveState(); closeModal('ownerModal');
+      if (currentUser?.isOwnerMaster) {
+        saveSessionUser({ id: '__test_exp__', name: 'معاينة منتهية', username: 'preview', role: 'admin', isOwnerMaster: false, perms: allPerms(true) });
+      }
+      renderAll();
+      showToast('⏳ تم عرض شاشة انتهاء الـ 7 أيام (يمكنك الدخول بكلمة مرور المالك أو التفعيل بكود EL1-)');
+    });
+    document.getElementById('btnOwnerResetLicense').addEventListener('click', () => {
+      state.license.version = 3;
+      state.license.status = 'trial';
+      state.license.previewExpired = false;
       state.license.trialStart = todayStr();
       state.license.trialDays = 7;
       state.license.activatedCode = '';
+      state.license.licenseExpiry = '';
       state.license.boundDeviceId = '';
       state.license.boundHwSig = '';
-      markFreeTrialEntered();
       forceShowGate = false;
       saveState(); closeModal('ownerModal'); renderAll();
-      showToast('تم تفعيل معاينة النسخة التجريبية (3 مميزات Pro مقفولة الآن)');
-    });
-    document.getElementById('btnOwnerForceActivate').addEventListener('click', () => {
-      state.license.version = 2;
-      state.license.status = 'active';
-      state.license.boundDeviceId = getDeviceId();
-      state.license.boundHwSig = getHardwareSignature();
-      markFreeTrialEntered();
-      forceShowGate = false;
-      saveState(); playChime('success'); launchConfetti(); closeModal('ownerModal'); renderAll();
-      showToast('تم تفعيل النسخة الدائمة مباشرة على هذا الجهاز!');
-    });
-    document.getElementById('genFactorInput').addEventListener('input', updateCodeGenerator);
-    document.getElementById('genPhoneInput').addEventListener('input', updateCodeGenerator);
-    document.getElementById('btnCopyGenCode').addEventListener('click', () => {
-      const txt = document.getElementById('genCodeOutput').textContent;
-      if (txt && txt !== '—') copyText(txt, 'تم نسخ كود التفعيل!');
+      showToast('🔄 تم بدء نسخة تجريبية كاملة جديدة (7 أيام).');
     });
     document.getElementById('btnSaveOwnerSettings').addEventListener('click', () => {
       state.license.supportPhone = document.getElementById('ownerSupportWa').value.trim();
@@ -4141,8 +5471,21 @@
       `;
     });
 
-    // Keyboard Shortcuts: / search, n new client, e new expense, Esc close modal
+    window.addEventListener('beforeprint', () => {
+      if (!isProActive()) {
+        showToast('🔒 يجب تفعيل النسخة الدائمة بالكود أولاً لطباعة التقارير', { duration: 4800 });
+      }
+    });
+
+    // Keyboard Shortcuts: / search, n new client, e new expense, Esc close modal, Ctrl+P guard
     document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        if (!isProActive()) {
+          e.preventDefault();
+          requirePro('طباعة التقرير المالي / PDF');
+        }
+        return;
+      }
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(m => closeModal(m.id));
         return;

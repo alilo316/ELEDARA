@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hesasi-pwa-v3';
+const CACHE_NAME = 'eledara-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
