@@ -621,6 +621,123 @@
     .niche-pick-icon { font-size: 19px; flex: 0 0 auto; }
     html[data-theme="light"] .niche-pick-card { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
     html[data-theme="light"] .niche-pick-card.active { background: #fef9c3; border-color: #ca8a04; }
+
+    /* v1.4.0 Speed & Ease-of-Use UX Styles */
+    .search-clear-btn {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 999px; border: none;
+      background: rgba(148, 163, 184, 0.22); color: var(--text);
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .search-clear-btn:hover { background: rgba(240, 201, 84, 0.28); color: var(--primary); }
+    .search-input { padding-left: 36px; }
+    .welcome-card {
+      text-align: center; padding: 26px 18px;
+      border: 1.5px solid var(--gold-border);
+      background: linear-gradient(155deg, rgba(11, 34, 70, 0.94), rgba(16, 48, 92, 0.88));
+    }
+    html[data-theme="light"] .welcome-card {
+      background: linear-gradient(155deg, #ffffff, #f0f6ff); border-color: #d6a72a;
+    }
+    .welcome-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px; margin: 16px auto 12px; max-width: 720px; text-align: right;
+    }
+    .welcome-step-btn {
+      appearance: none; width: 100%; border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; background: rgba(7, 22, 48, 0.72);
+      color: var(--text); cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; gap: 4px; text-align: right;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .welcome-step-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    html[data-theme="light"] .welcome-step-btn { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+    .quick-paid-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    .quick-paid-btn {
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface-alt); color: var(--text);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; cursor: pointer;
+    }
+    .quick-paid-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .cf-due-pill {
+      margin-right: auto; font-size: 11.5px; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px;
+    }
+    details.cf-more {
+      border: 1px solid var(--border); border-radius: 14px;
+      background: rgba(15, 42, 84, 0.3); padding: 10px 12px;
+    }
+    html[data-theme="light"] details.cf-more { background: #f8fafc; }
+    details.cf-more > summary {
+      cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--primary);
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+    }
+    details.cf-more > summary::-webkit-details-marker { display: none; }
+    details.cf-more > summary::after { content: '▾'; font-size: 14px; transition: transform 0.15s ease; }
+    details.cf-more[open] > summary::after { transform: rotate(180deg); }
+    details.cf-more > .cf-more-body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .backup-reminder {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .cmd-hint-btn {
+      display: none; align-items: center; gap: 6px; padding: 0 11px; height: 38px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .cmd-hint-btn:hover { border-color: var(--primary); color: var(--text); }
+    .cmd-kbd {
+      font-family: ui-monospace, monospace; font-size: 10.5px; padding: 1px 5px;
+      border-radius: 5px; border: 1px solid var(--border); color: var(--primary);
+    }
+    @media (min-width: 768px) { .cmd-hint-btn { display: inline-flex; } }
+    .cmd-list { display: flex; flex-direction: column; gap: 5px; max-height: 360px; overflow-y: auto; }
+    .cmd-item {
+      appearance: none; width: 100%; border: 1px solid transparent; border-radius: 12px;
+      padding: 10px 12px; background: var(--surface-alt); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 700; text-align: right;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .cmd-item:hover, .cmd-item.active { border-color: var(--primary); background: var(--primary-soft); }
+    .mobile-bottom-nav, .mobile-fab { display: none; }
+    @media (max-width: 767px) {
+      .tabs-scroll, #btnAddClientTop { display: none !important; }
+      main.container { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+      #toastHost { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        display: flex; align-items: stretch; justify-content: space-around;
+        background: rgba(7, 21, 46, 0.96); backdrop-filter: blur(14px);
+        border-top: 1px solid var(--gold-border);
+        padding: 4px 3px calc(5px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.35);
+      }
+      html[data-theme="light"] .mobile-bottom-nav { background: rgba(255, 255, 255, 0.96); border-top-color: #cbd5e1; }
+      .mob-nav-btn {
+        appearance: none; flex: 1; border: none; border-top: 2px solid transparent; background: transparent;
+        color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; padding: 5px 1px; border-radius: 0 0 10px 10px; cursor: pointer; outline: none;
+      }
+      .mob-nav-btn .mob-ic { font-size: 16px; line-height: 1.1; }
+      .mob-nav-btn.active { color: var(--primary); border-top-color: var(--primary); background: var(--primary-soft); }
+      .mobile-fab {
+        position: fixed; left: 16px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 59;
+        width: 52px; height: 52px; border-radius: 999px; border: none;
+        background: linear-gradient(135deg, #f7d66c, #d6a72a); color: #071630;
+        font-size: 26px; font-weight: 900; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 26px rgba(240, 201, 84, 0.4);
+      }
+      .mobile-fab:active { transform: scale(0.95); }
+    }
+    @media print {
+      .mobile-bottom-nav, .mobile-fab, #backupReminderBar { display: none !important; }
+    }
     @media (max-width: 520px) {
       .header-top { flex-wrap: wrap; }
       .header-actions { width: 100%; justify-content: flex-end; }
@@ -907,6 +1024,10 @@
             <option value="music">دروس موسيقى / رسم / فنون</option>
             <option value="consulting">استشارات / كوتشينج</option>
           </select>
+          <button id="btnOpenCmdPalette" type="button" class="cmd-hint-btn" title="بحث سريع وأوامر (Ctrl+K)">
+            <span>🔍 بحث سريع</span>
+            <span class="cmd-kbd">Ctrl+K</span>
+          </button>
           <span id="headerUserPill" class="user-pill hidden"></span>
           <button id="btnLogout" type="button" class="icon-btn hidden" title="تسجيل الخروج" aria-label="تسجيل الخروج" style="width:auto;padding:0 10px;font-size:12px;font-weight:800">خروج</button>
           <button id="themeToggleBtn" type="button" class="icon-btn" title="تبديل المظهر الفاتح / الداكن" aria-label="تبديل المظهر">🌙</button>
@@ -997,6 +1118,14 @@
         </button>
       </div>
 
+      <div id="backupReminderBar" class="backup-reminder hidden no-print">
+        <span id="backupReminderText">💾 لحماية بياناتك: احفظ نسخة احتياطية LOSHABACK.json الآن</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button id="btnQuickBackupNow" type="button" class="btn btn-primary btn-sm">حفظ نسخة الآن</button>
+          <button id="btnSnoozeBackup" type="button" class="btn btn-outline btn-sm">لاحقاً</button>
+        </div>
+      </div>
+
       <div id="attentionBanner" class="attention-banner hidden">
         <div>
           <div id="attentionTitle" class="attention-title"></div>
@@ -1008,7 +1137,8 @@
       <div class="toolbar">
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="searchInput" type="search" class="field search-input" placeholder="ابحث بالاسم، رقم التليفون، أو اسم الباقة..." />
+          <input id="searchInput" type="search" class="field search-input" placeholder="ابحث بالاسم، الموبايل، أو الباقة..." />
+          <button id="btnClearSearch" type="button" class="search-clear-btn hidden" title="مسح البحث" aria-label="مسح البحث">✕</button>
         </div>
         <div class="pills-row">
           <div id="filterPills" class="pills-group">
@@ -1029,9 +1159,32 @@
       </div>
 
       <div id="clientsGrid" class="clients-grid"></div>
+      <div id="clientsWelcome" class="card welcome-card hidden">
+        <span class="badge badge-primary" style="margin:0 auto 8px">🚀 ابدأ شغلك في 30 ثانية</span>
+        <h3 style="margin:4px 0 6px;font-size:19px;font-weight:800">أهلاً بك في برنامج الإدارة</h3>
+        <p class="section-desc" style="margin:0 auto;max-width:480px;font-size:13px">قاعدة البيانات جاهزة وفارغة لك. ابدأ بأي خطوة من التلاتة دول:</p>
+        <div class="welcome-grid">
+          <button id="btnQuickStartClient" type="button" class="welcome-step-btn">
+            <span style="font-size:20px">1️⃣</span>
+            <strong id="qsClientTitle" style="font-size:13.5px">إضافة أول عميل</strong>
+            <span class="section-desc" style="font-size:11.5px">سجّل الاسم والموبايل والباقة في 10 ثواني</span>
+          </button>
+          <button id="btnQuickStartPkg" type="button" class="welcome-step-btn">
+            <span style="font-size:20px">2️⃣</span>
+            <strong style="font-size:13.5px">إضافة باقة جاهزة</strong>
+            <span class="section-desc" style="font-size:11.5px">عشان تختارها بضغطة واحدة وقت التسجيل</span>
+          </button>
+          <button id="btnQuickStartPayAcc" type="button" class="welcome-step-btn">
+            <span style="font-size:20px">3️⃣</span>
+            <strong style="font-size:13.5px">أضف رقم التحويل</strong>
+            <span class="section-desc" style="font-size:11.5px">فودافون كاش أو إنستاباي لرسائل واتساب</span>
+          </button>
+        </div>
+        <button id="btnQuickStartDemo" type="button" class="owner-link-btn" style="font-size:12px">📋 أو جرّب البرنامج ببيانات تجريبية للتعلّم</button>
+      </div>
       <div id="clientsEmpty" class="card empty-state hidden">
         <h3>مفيش نتائج مطابقة حالياً</h3>
-        <p>جرّب تمسح البحث أو تضيف باقة جديدة.</p>
+        <p>جرّب تمسح البحث أو تغيّر الفلتر.</p>
         <button id="btnClearFilters" type="button" class="btn btn-outline btn-sm">إظهار الكل</button>
       </div>
     </section>
@@ -1439,6 +1592,7 @@
         <div>
           <h2 class="section-title">النسخ الاحتياطي ونقل البيانات (LOSHABACK)</h2>
           <p class="section-desc">كل بياناتك محفوظة على جهازك مباشرة ومربوطة برقم هاتفك ومعرّف جهازك.</p>
+          <div id="setLastBackupText" class="section-desc" style="font-weight:700;margin-top:4px;color:var(--primary)"></div>
         </div>
         <div class="progress-box stack" style="gap:8px">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
@@ -1531,42 +1685,53 @@
       <form id="clientForm" class="modal-body">
         <input type="hidden" id="cfId" />
         <div class="form-row-2">
-          <div><label class="lbl" for="cfName">الاسم بالكامل *</label><input id="cfName" type="text" required class="field field-alt" /></div>
-          <div><label class="lbl" for="cfPhone">رقم واتساب *</label><input id="cfPhone" type="tel" required dir="ltr" class="field field-alt tabular" style="text-align:right" /></div>
+          <div><label class="lbl" for="cfName">الاسم بالكامل *</label><input id="cfName" type="text" required placeholder="مثال: أحمد محمود" class="field field-alt" /></div>
+          <div><label class="lbl" for="cfPhone">رقم واتساب *</label><input id="cfPhone" type="tel" required dir="ltr" placeholder="01012345678" class="field field-alt tabular" style="text-align:right" /></div>
         </div>
-        <div class="form-row-2">
-          <div><label id="cfAltPhoneLabel" class="lbl" for="cfAltPhone">رقم ولي الأمر / إضافي</label><input id="cfAltPhone" type="tel" dir="ltr" class="field field-alt tabular" style="text-align:right" /></div>
-          <div><label id="cfProgramLabel" class="lbl" for="cfProgram">المادة / البرنامج</label><input id="cfProgram" type="text" class="field field-alt" /></div>
-        </div>
+        <div><label id="cfProgramLabel" class="lbl" for="cfProgram">المادة / البرنامج</label><input id="cfProgram" type="text" placeholder="اختياري — مثال: رياضيات / باقة 8 حصص" class="field field-alt" /></div>
         <div id="cfPresetWrap">
           <div class="kpi-label" style="margin-bottom:6px">اختر باقة جاهزة (اختياري):</div>
           <div id="cfPresetChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
         </div>
-        <div class="form-row-3">
+        <div class="form-row-2">
           <div>
             <label class="lbl" for="cfMode">نوع الباقة</label>
             <select id="cfMode" class="select field-alt"><option value="sessions">بعدد الحصص</option><option value="monthly">زمني (أيام/شهر)</option></select>
           </div>
           <div id="cfSessionsWrap"><label id="cfTotalLabel" class="lbl" for="cfTotal">إجمالي الحصص</label><input id="cfTotal" type="number" min="1" value="8" class="field field-alt tabular" /></div>
-          <div><label class="lbl" for="cfExpiry">تاريخ الانتهاء</label><input id="cfExpiry" type="date" class="field field-alt tabular" /></div>
         </div>
-        <div class="form-row-3">
-          <div><label class="lbl" for="cfUsed">المُستهلك</label><input id="cfUsed" type="number" min="0" value="0" class="field field-alt tabular" /></div>
+        <div class="form-row-2">
           <div><label class="lbl" for="cfPrice">سعر الباقة</label><input id="cfPrice" type="number" min="0" value="1200" class="field field-alt tabular" /></div>
-          <div><label class="lbl" for="cfPaid">المدفوع</label><input id="cfPaid" type="number" min="0" value="1200" class="field field-alt tabular" /></div>
+          <div><label class="lbl" for="cfPaid">المدفوع الآن</label><input id="cfPaid" type="number" min="0" value="1200" class="field field-alt tabular" /></div>
         </div>
-        <div id="cfPayMethodWrap" class="form-row-2">
-          <div>
-            <label class="lbl" for="cfPayMethod">طريقة الدفع</label>
-            <select id="cfPayMethod" class="select field-alt"><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="كاش">كاش</option><option value="تحويل بنكي">تحويل بنكي</option></select>
-          </div>
-          <div><label class="lbl" for="cfTime">وقت الموعد</label><input id="cfTime" type="time" value="16:00" class="field field-alt tabular" /></div>
+        <div class="quick-paid-row">
+          <button type="button" class="quick-paid-btn" data-quick-paid="full">دفع كامل</button>
+          <button type="button" class="quick-paid-btn" data-quick-paid="half">نص المبلغ</button>
+          <button type="button" class="quick-paid-btn" data-quick-paid="zero">آجل (0)</button>
+          <span id="cfDuePreview" class="cf-due-pill badge-success tabular">مدفوع بالكامل ✓</span>
+        </div>
+        <div id="cfPayMethodWrap">
+          <label class="lbl" for="cfPayMethod">طريقة الدفع</label>
+          <select id="cfPayMethod" class="select field-alt"><option value="إنستاباي">إنستاباي</option><option value="فودافون كاش">فودافون كاش</option><option value="كاش">كاش</option><option value="تحويل بنكي">تحويل بنكي</option></select>
         </div>
         <div>
           <label class="lbl">أيام الموعد الأسبوعية</label>
           <div id="cfDaysWrap" style="display:flex;flex-wrap:wrap;gap:6px"></div>
         </div>
-        <div><label class="lbl" for="cfNotes">ملاحظات خاصة</label><textarea id="cfNotes" rows="2" class="textarea field-alt"></textarea></div>
+        <details id="cfMoreDetails" class="cf-more">
+          <summary>⚙️ تفاصيل إضافية اختيارية (رقم إضافي، تاريخ الانتهاء، الوقت، ملاحظات)</summary>
+          <div class="cf-more-body">
+            <div class="form-row-2">
+              <div><label id="cfAltPhoneLabel" class="lbl" for="cfAltPhone">رقم ولي الأمر / إضافي</label><input id="cfAltPhone" type="tel" dir="ltr" class="field field-alt tabular" style="text-align:right" /></div>
+              <div><label class="lbl" for="cfTime">وقت الموعد</label><input id="cfTime" type="time" value="16:00" class="field field-alt tabular" /></div>
+            </div>
+            <div class="form-row-2">
+              <div><label class="lbl" for="cfExpiry">تاريخ الانتهاء</label><input id="cfExpiry" type="date" class="field field-alt tabular" /></div>
+              <div><label class="lbl" for="cfUsed">المُستهلك</label><input id="cfUsed" type="number" min="0" value="0" class="field field-alt tabular" /></div>
+            </div>
+            <div><label class="lbl" for="cfNotes">ملاحظات خاصة</label><textarea id="cfNotes" rows="2" class="textarea field-alt"></textarea></div>
+          </div>
+        </details>
         <div class="modal-foot">
           <button data-close-modal="clientFormModal" type="button" class="btn btn-outline">إلغاء</button>
           <button type="submit" class="btn btn-primary">حفظ البيانات</button>
@@ -2148,6 +2313,31 @@
             <button id="btnOwnerLockOut" type="button" class="btn btn-outline btn-sm">قفل اللوحة</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR & FAB -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav hidden no-print" aria-label="التنقل السريع">
+    <button type="button" class="mob-nav-btn active" data-mob-tab="clients"><span class="mob-ic">👥</span><span>العملاء</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="today"><span class="mob-ic">📅</span><span>اليوم</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="payments"><span class="mob-ic">💳</span><span>التحصيل</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="reports"><span class="mob-ic">📊</span><span>التقارير</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="templates"><span class="mob-ic">💬</span><span>القوالب</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="settings"><span class="mob-ic">⚙️</span><span>الإعدادات</span></button>
+  </nav>
+  <button id="mobileFabAdd" type="button" class="mobile-fab hidden no-print" title="إضافة جديدة" aria-label="إضافة جديدة">+</button>
+
+  <!-- MODAL: QUICK COMMAND PALETTE (Ctrl+K) -->
+  <div id="cmdPaletteModal" class="modal-backdrop hidden no-print" style="z-index:120">
+    <div class="modal-box modal-md" style="margin-top:8vh">
+      <div class="modal-head">
+        <h3>⚡ بحث وأوامر سريعة</h3>
+        <button data-close-modal="cmdPaletteModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px">
+        <input id="cmdSearchInput" type="search" class="field field-alt" placeholder="اكتب اسم عميل أو رقم أو أمر (مثال: مصروف، نسخة، جدول)..." autocomplete="off" />
+        <div id="cmdResultsList" class="cmd-list"></div>
       </div>
     </div>
   </div>
@@ -3198,10 +3388,49 @@
         localStorage.setItem(dbKeyForPhone(meta.activePhone), JSON.stringify(state));
       } catch {}
     }
+    function normalizeArSearch(s) {
+      return normalizeDigits(String(s || ''))
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .toLowerCase()
+        .trim();
+    }
+    function formatLastBackupText() {
+      const iso = state?.settings?.lastBackupAt || '';
+      if (!iso) return '⚠️ لم يتم حفظ نسخة احتياطية على هذا الجهاز بعد';
+      const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+      if (!Number.isFinite(days) || days < 0) return '✓ تم حفظ نسخة احتياطية';
+      if (days === 0) return '✓ آخر نسخة احتياطية: اليوم';
+      if (days === 1) return '✓ آخر نسخة احتياطية: أمس';
+      return `آخر نسخة احتياطية: منذ ${days} ${days >= 3 && days <= 10 ? 'أيام' : 'يوم'}`;
+    }
+    function renderBackupReminder() {
+      const bar = document.getElementById('backupReminderBar');
+      const lbl = document.getElementById('setLastBackupText');
+      if (lbl) lbl.textContent = formatLastBackupText();
+      if (!bar) return;
+      const snoozed = (() => { try { return sessionStorage.getItem('eledara_bk_snooze') === todayStr(); } catch { return false; } })();
+      const count = (state.clients || []).length;
+      const iso = state?.settings?.lastBackupAt || '';
+      const daysOld = iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : 999;
+      const needRemind = !!currentUser && !snoozed && count >= 3 && daysOld >= 7;
+      bar.classList.toggle('hidden', !needRemind);
+      if (needRemind) {
+        const txt = document.getElementById('backupReminderText');
+        if (txt) txt.textContent = iso
+          ? `💾 لحماية بياناتك: آخر نسخة LOSHABACK كانت منذ ${daysOld} يوم — احفظ نسخة جديدة الآن`
+          : `💾 لحماية بياناتك (${count} عملاء مسجلين): لم تحفظ نسخة LOSHABACK احتياطية بعد!`;
+      }
+    }
     function exportLoshaback(silent = false) {
       const meta = getMeta();
-      const payload = { backupName: 'LOSHABACK', version: 2, exportedAt: new Date().toISOString(), phone: meta.activePhone || normalizeDigits(state.license?.phone || ''), deviceId: getDeviceId(), ...state };
+      state.settings.lastBackupAt = new Date().toISOString();
+      saveState();
+      const payload = { backupName: 'LOSHABACK', version: 2, exportedAt: state.settings.lastBackupAt, phone: meta.activePhone || normalizeDigits(state.license?.phone || ''), deviceId: getDeviceId(), ...state };
       downloadBlob(JSON.stringify(payload, null, 2), 'LOSHABACK.json', 'application/json');
+      renderBackupReminder();
       if (!silent) showToast('تم تنزيل النسخة الاحتياطية LOSHABACK.json بنجاح!');
     }
     function syncSupportWaLink(elId, devId) {
@@ -3455,6 +3684,22 @@
         b.classList.toggle('hidden', !allowed);
         b.classList.toggle('active', b.dataset.tab === ui.activeTab);
       });
+      const mobNav = document.getElementById('mobileBottomNav');
+      if (mobNav) {
+        mobNav.classList.toggle('hidden', !currentUser);
+        mobNav.querySelectorAll('[data-mob-tab]').forEach(b => {
+          const allowed = !currentUser || hasPerm(TAB_PERM_MAP[b.dataset.mobTab]);
+          b.classList.toggle('hidden', !allowed);
+          b.classList.toggle('active', b.dataset.mobTab === ui.activeTab);
+        });
+      }
+      const mobFab = document.getElementById('mobileFabAdd');
+      if (mobFab) {
+        const showFab = !!currentUser && hasPerm('clientsEdit') && (ui.activeTab === 'clients' || ui.activeTab === 'today');
+        mobFab.classList.toggle('hidden', !showFab);
+      }
+      const cmdBtn = document.getElementById('btnOpenCmdPalette');
+      if (cmdBtn) cmdBtn.classList.toggle('hidden', !currentUser);
       ['clients', 'today', 'payments', 'reports', 'templates', 'settings'].forEach(t => {
         const allowed = !currentUser || hasPerm(TAB_PERM_MAP[t]);
         document.getElementById(`view-${t}`).classList.toggle('hidden', !allowed || ui.activeTab !== t);
@@ -3463,6 +3708,7 @@
 
     function renderClients() {
       const ni = nicheInfo(), monthPrefix = todayStr().slice(0, 7);
+      renderBackupReminder();
       let activeCount = 0, expiringCount = 0, expiredCount = 0, dueTotal = 0;
       const statuses = state.clients.map(c => {
         const s = getClientStatus(c);
@@ -3489,10 +3735,14 @@
       } else banner.classList.add('hidden');
 
       document.querySelectorAll('.filter-pill').forEach(b => b.classList.toggle('active', b.dataset.filter === ui.filter));
+      document.getElementById('btnClearSearch')?.classList.toggle('hidden', !ui.search.trim());
 
-      const q = ui.search.trim().toLowerCase();
+      const qNorm = normalizeArSearch(ui.search);
       const list = statuses.filter(({ c, s }) => {
-        if (q && !`${c.name} ${c.phone} ${c.altPhone || ''} ${c.program || ''} ${c.notes || ''}`.toLowerCase().includes(q)) return false;
+        if (qNorm) {
+          const hay = normalizeArSearch(`${c.name} ${c.phone} ${c.altPhone || ''} ${c.program || ''} ${c.notes || ''}`);
+          if (!hay.includes(qNorm)) return false;
+        }
         if (ui.filter === 'all') return true;
         if (ui.filter === 'attention') return s.key === 'expired' || s.key === 'expiring' || s.due > 0;
         if (ui.filter === 'unpaid') return s.due > 0;
@@ -3504,7 +3754,21 @@
         return a.c.name.localeCompare(b.c.name, 'ar');
       });
 
-      const grid = document.getElementById('clientsGrid'), empty = document.getElementById('clientsEmpty');
+      const grid = document.getElementById('clientsGrid'), empty = document.getElementById('clientsEmpty'), welcome = document.getElementById('clientsWelcome');
+      if (!state.clients.length && !qNorm && ui.filter === 'all') {
+        grid.innerHTML = '';
+        empty.classList.add('hidden');
+        if (welcome) {
+          const qsT = document.getElementById('qsClientTitle');
+          if (qsT) qsT.textContent = `إضافة أول ${ni.client}`;
+          document.getElementById('btnQuickStartClient')?.classList.toggle('hidden', !hasPerm('clientsEdit'));
+          document.getElementById('btnQuickStartPkg')?.classList.toggle('hidden', !hasPerm('payments'));
+          document.getElementById('btnQuickStartPayAcc')?.classList.toggle('hidden', !hasPerm('payments'));
+          welcome.classList.remove('hidden');
+        }
+        return;
+      }
+      if (welcome) welcome.classList.add('hidden');
       if (!list.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
 
@@ -3849,6 +4113,7 @@
       document.getElementById('setLowAlert').value = state.settings.lowAlert || 2;
       document.getElementById('setPaymentInfo').value = state.settings.paymentInfo || '';
       document.getElementById('setSoundEnabled').checked = !!state.settings.soundEnabled;
+      renderBackupReminder();
     }
 
     // Confetti Micro-Burst for Renewals & Full Payoffs
@@ -4440,6 +4705,20 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; }
 
+    function updateCfDuePreview() {
+      const price = Math.max(0, Number(document.getElementById('cfPrice')?.value || 0));
+      const paid = Math.max(0, Number(document.getElementById('cfPaid')?.value || 0));
+      const due = Math.max(0, price - paid);
+      const pill = document.getElementById('cfDuePreview');
+      if (!pill) return;
+      if (due <= 0) {
+        pill.textContent = 'مدفوع بالكامل ✓';
+        pill.className = 'cf-due-pill badge-success tabular';
+      } else {
+        pill.textContent = `متبقي: ${fmtMoney(due)}`;
+        pill.className = 'cf-due-pill badge-warning tabular';
+      }
+    }
     function openClientForm(cid = null) {
       if (!requirePerm('clientsEdit', 'إضافة أو تعديل العملاء')) return;
       const ni = nicheInfo(), c = cid ? state.clients.find(x => x.id === cid) : null;
@@ -4465,8 +4744,12 @@
       document.getElementById('cfPresetChips').innerHTML = state.packages.map(pk => `<button data-apply-pkg="${esc(pk.id)}" type="button" class="chip-var">${esc(pk.name)} (${fmtMoney(pk.price)})</button>`).join('');
       const days = c ? (c.days || []) : [new Date().getDay()];
       document.getElementById('cfDaysWrap').innerHTML = DISPLAY_DAY_ORDER.map(d => `<label class="day-check"><input type="checkbox" name="cfDay" value="${d}" ${days.includes(d) ? 'checked' : ''} /><span>${DAYS_AR[d]}</span></label>`).join('');
+      const moreDet = document.getElementById('cfMoreDetails');
+      if (moreDet) moreDet.open = !!c;
       syncCfMode();
+      updateCfDuePreview();
       openModal('clientFormModal');
+      setTimeout(() => document.getElementById('cfName')?.focus(), 60);
     }
     function syncCfMode() {
       const m = document.getElementById('cfMode').value;
@@ -4603,8 +4886,8 @@
             <div class="progress-box"><div class="kpi-label">المالية</div><strong class="tabular" style="color:${st.due > 0 ? 'var(--warning)' : 'var(--success)'}">${st.due > 0 ? `متبقي ${fmtMoney(st.due)}` : 'خالص ✓'}</strong></div>
           </div>
           <div class="progress-box stack" style="gap:6px;font-size:12px">
-            <div style="display:flex;justify-content:space-between"><span class="muted">رقم الواتساب</span><strong dir="ltr" class="tabular">${esc(c.phone)}</strong></div>
-            ${c.altPhone ? `<div style="display:flex;justify-content:space-between"><span class="muted">${esc(ni.altPhone)}</span><strong dir="ltr" class="tabular">${esc(c.altPhone)}</strong></div>` : ''}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted">رقم الواتساب</span><div style="display:flex;align-items:center;gap:8px"><strong dir="ltr" class="tabular">${esc(c.phone)}</strong>${c.phone ? `<a href="tel:${esc(normalizeDigits(c.phone))}" class="badge badge-primary" style="text-decoration:none;padding:2px 8px">📞 اتصال</a>` : ''}</div></div>
+            ${c.altPhone ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted">${esc(ni.altPhone)}</span><div style="display:flex;align-items:center;gap:8px"><strong dir="ltr" class="tabular">${esc(c.altPhone)}</strong><a href="tel:${esc(normalizeDigits(c.altPhone))}" class="badge badge-primary" style="text-decoration:none;padding:2px 8px">📞 اتصال</a></div></div>` : ''}
             <div style="display:flex;justify-content:space-between"><span class="muted">المواعيد</span><strong>${(c.days || []).map(d => DAYS_AR[d]).join('، ') || 'مرن'} (${formatTimeAr(c.time)})</strong></div>
             <div style="display:flex;justify-content:space-between"><span class="muted">السعر / المدفوع</span><strong class="tabular">${fmtMoney(c.price)} / ${fmtMoney(c.paid)}</strong></div>
             ${c.notes ? `<div style="padding-top:6px;border-top:1px solid var(--border)" class="muted"><strong>ملاحظات:</strong> ${esc(c.notes)}</div>` : ''}
@@ -4770,7 +5053,16 @@
       if (act('[data-day]')) { ui.selectedDay = Number(act('[data-day]').dataset.day); return renderSchedule(); }
       if (act('[data-apply-pkg]')) {
         const pk = state.packages.find(x => x.id === act('[data-apply-pkg]').dataset.applyPkg);
-        if (pk) { document.getElementById('cfProgram').value = pk.name; document.getElementById('cfMode').value = pk.mode; document.getElementById('cfTotal').value = pk.count; document.getElementById('cfPrice').value = pk.price; document.getElementById('cfPaid').value = pk.price; document.getElementById('cfExpiry').value = addDays(todayStr(), pk.daysValid || 30); syncCfMode(); }
+        if (pk) { document.getElementById('cfProgram').value = pk.name; document.getElementById('cfMode').value = pk.mode; document.getElementById('cfTotal').value = pk.count; document.getElementById('cfPrice').value = pk.price; document.getElementById('cfPaid').value = pk.price; document.getElementById('cfExpiry').value = addDays(todayStr(), pk.daysValid || 30); syncCfMode(); updateCfDuePreview(); }
+        return;
+      }
+      if (act('[data-quick-paid]')) {
+        const kind = act('[data-quick-paid]').dataset.quickPaid;
+        const price = Math.max(0, Number(document.getElementById('cfPrice')?.value || 0));
+        const nextPaid = kind === 'full' ? price : (kind === 'half' ? Math.round(price / 2) : 0);
+        const paidEl = document.getElementById('cfPaid');
+        if (paidEl) paidEl.value = nextPaid;
+        updateCfDuePreview();
         return;
       }
       if (act('[data-rf-pkg]')) {
@@ -5628,8 +5920,118 @@
       }
     });
 
-    // Keyboard Shortcuts: / search, n new client, e new expense, Esc close modal, Ctrl+P guard
+    // v1.4.0 Speed & Ease-of-Use Wiring
+    document.getElementById('btnClearSearch')?.addEventListener('click', () => {
+      ui.search = '';
+      const inp = document.getElementById('searchInput');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderClients();
+    });
+    ['cfPrice', 'cfPaid'].forEach(id => document.getElementById(id)?.addEventListener('input', updateCfDuePreview));
+    document.getElementById('btnQuickStartClient')?.addEventListener('click', () => openClientForm(null));
+    document.getElementById('btnQuickStartPkg')?.addEventListener('click', () => {
+      if (!requirePerm('payments', 'الباقات')) return;
+      ui.activeTab = 'payments'; renderAll(); openModal('pkgModal');
+    });
+    document.getElementById('btnQuickStartPayAcc')?.addEventListener('click', () => {
+      if (!requirePerm('payments', 'بيانات الدفع')) return;
+      ui.activeTab = 'payments'; renderAll(); openPayMethodModal(null);
+    });
+    document.getElementById('btnQuickStartDemo')?.addEventListener('click', () => {
+      const ch = state.settings.niche || 'tutor';
+      if (!confirm(`تحميل بيانات تجريبية لنشاط (${NICHES[ch].label}) لتجربة البرنامج؟`)) return;
+      const cur = state.settings.currency, cc = state.settings.countryCode, lic = state.license;
+      const pa = state.paymentAccounts || [], us = state.users || [], nLock = !!state.settings.nicheLocked;
+      state = createDefaultState(ch); state.settings.currency = cur; state.settings.countryCode = cc; state.settings.nicheLocked = nLock; state.license = lic; state.paymentAccounts = pa; state.users = us;
+      saveState(); renderAll(); showToast('🎉 تم تحميل بيانات تجريبية — تقدر تمسحها في أي وقت من لوحة المالك');
+    });
+    document.getElementById('btnQuickBackupNow')?.addEventListener('click', () => exportLoshaback(false));
+    document.getElementById('btnSnoozeBackup')?.addEventListener('click', () => {
+      try { sessionStorage.setItem('eledara_bk_snooze', todayStr()); } catch {}
+      document.getElementById('backupReminderBar')?.classList.add('hidden');
+    });
+    document.getElementById('mobileBottomNav')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-mob-tab]');
+      if (!btn) return;
+      const tab = btn.dataset.mobTab;
+      if (!requirePerm(TAB_PERM_MAP[tab], btn.textContent.trim())) return;
+      ui.activeTab = tab; renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('mobileFabAdd')?.addEventListener('click', () => openClientForm(null));
+
+    // Quick Command Palette (Ctrl+K)
+    let cmdItemsCache = [];
+    function getQuickActions() {
+      const ni = nicheInfo();
+      const acts = [];
+      if (hasPerm('clientsEdit')) acts.push({ icon: '➕', title: `إضافة ${ni.client} جديد`, hint: 'N', run: () => openClientForm(null) });
+      if (hasPerm('today')) acts.push({ icon: '📅', title: 'الانتقال إلى جدول اليوم', hint: 'قسم', run: () => { ui.activeTab = 'today'; renderAll(); } });
+      if (hasPerm('payments')) acts.push({ icon: '💳', title: 'التحصيل وبيانات الدفع والباقات', hint: 'قسم', run: () => { ui.activeTab = 'payments'; renderAll(); } });
+      if (hasPerm('expensesEdit')) acts.push({ icon: '🧾', title: 'تسجيل مصروف جديد', hint: 'E', run: () => openExpenseModal(null) });
+      if (hasPerm('reports')) acts.push({ icon: '📊', title: 'فتح التقارير والمصروفات', hint: 'قسم', run: () => { ui.activeTab = 'reports'; renderAll(); } });
+      if (hasPerm('settings')) acts.push({ icon: '💾', title: 'حفظ نسخة احتياطية LOSHABACK.json', hint: 'أمان', run: () => exportLoshaback(false) });
+      acts.push({ icon: '🎨', title: 'تبديل المظهر الفاتح / الكحلي الذهبي', hint: 'عرض', run: () => document.getElementById('themeToggleBtn')?.click() });
+      return acts;
+    }
+    function renderCmdResults(rawQuery) {
+      const box = document.getElementById('cmdResultsList');
+      if (!box) return;
+      const q = normalizeArSearch(rawQuery);
+      const items = [];
+      if (hasPerm('clients')) {
+        const matched = (state.clients || [])
+          .filter(c => !q || normalizeArSearch(`${c.name} ${c.phone} ${c.program || ''}`).includes(q))
+          .slice(0, q ? 8 : 4);
+        matched.forEach(c => {
+          items.push({ icon: '👤', title: c.name, hint: c.phone || c.program || '', run: () => { ui.activeTab = 'clients'; renderAll(); openClientDetail(c.id); } });
+        });
+      }
+      getQuickActions()
+        .filter(a => !q || normalizeArSearch(`${a.title} ${a.hint}`).includes(q))
+        .forEach(a => items.push(a));
+      cmdItemsCache = items;
+      if (!items.length) {
+        box.innerHTML = `<div class="section-desc" style="text-align:center;padding:16px">لا توجد نتائج مطابقة</div>`;
+        return;
+      }
+      box.innerHTML = items.map((it, i) => `<button type="button" class="cmd-item ${i === 0 ? 'active' : ''}" data-cmd-idx="${i}"><span>${it.icon} ${esc(it.title)}</span><span class="badge badge-muted" style="font-size:10.5px">${esc(it.hint)}</span></button>`).join('');
+    }
+    function openCmdPalette() {
+      if (!currentUser) return;
+      const inp = document.getElementById('cmdSearchInput');
+      if (inp) inp.value = '';
+      renderCmdResults('');
+      openModal('cmdPaletteModal');
+      setTimeout(() => inp?.focus(), 40);
+    }
+    document.getElementById('btnOpenCmdPalette')?.addEventListener('click', openCmdPalette);
+    document.getElementById('cmdSearchInput')?.addEventListener('input', e => renderCmdResults(e.target.value));
+    document.getElementById('cmdSearchInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && cmdItemsCache.length) {
+        e.preventDefault();
+        const fn = cmdItemsCache[0].run;
+        closeModal('cmdPaletteModal');
+        fn();
+      }
+    });
+    document.getElementById('cmdResultsList')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-cmd-idx]');
+      if (!b) return;
+      const item = cmdItemsCache[Number(b.dataset.cmdIdx)];
+      if (!item) return;
+      closeModal('cmdPaletteModal');
+      item.run();
+    });
+
+    // Keyboard Shortcuts: Ctrl+K palette, / search, n new client, e new expense, Esc close modal, Ctrl+P guard
     document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!currentUser) return;
+        e.preventDefault();
+        openCmdPalette();
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
         if (!isProActive()) {
           e.preventDefault();
@@ -5669,8 +6071,8 @@
     };
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK)
-    const APP_VERSION = '1.3.0';
-    const APP_BUILD = 5;
+    const APP_VERSION = '1.4.0';
+    const APP_BUILD = 6;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     function setUpdateStatus(msg) {
