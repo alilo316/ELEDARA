@@ -94,7 +94,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
     body {
       font-family: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
       background-color: var(--bg);
@@ -104,6 +104,7 @@
       font-size: 14px;
       line-height: 1.55;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-tap-highlight-color: transparent;
@@ -417,28 +418,40 @@
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50;
       background: rgba(10, 18, 17, 0.56); backdrop-filter: blur(5px);
-      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+      display: flex; align-items: flex-end; justify-content: center; padding: env(safe-area-inset-top, 0px) 0 0;
     }
     @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 18px; } }
     .modal-box {
-      width: 100%; max-height: 92vh; overflow-y: auto;
+      width: 100%;
+      max-height: 92vh;
+      max-height: calc(100dvh - 10px - env(safe-area-inset-top, 0px));
+      display: flex; flex-direction: column; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg);
     }
-    @media (min-width: 640px) { .modal-box { border-radius: 20px; } }
+    @media (min-width: 640px) { .modal-box { border-radius: 20px; max-height: 90dvh; } }
     .modal-sm { max-width: 410px; }
     .modal-md { max-width: 520px; }
     .modal-lg { max-width: 620px; }
     .modal-head {
-      position: sticky; top: 0; z-index: 2;
+      flex-shrink: 0;
       background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
-    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-body {
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0;
+    }
+    .modal-body:has(> .modal-foot) { padding-bottom: 0; }
     .modal-foot {
-      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
-      padding-top: 12px; border-top: 1px solid var(--border);
+      position: sticky; bottom: 0; z-index: 3;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+      margin: 4px -18px 0;
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.16);
     }
 
     /* Chart Bars */
@@ -734,6 +747,17 @@
         box-shadow: 0 10px 26px rgba(240, 201, 84, 0.4);
       }
       .mobile-fab:active { transform: scale(0.95); }
+      body.modal-open { overflow: hidden; }
+      body.modal-open .mobile-bottom-nav, body.modal-open .mobile-fab { display: none !important; }
+      input, select, textarea { font-size: 16px !important; }
+      .btn { min-height: 40px; }
+      .btn-sm { min-height: 36px; padding: 7px 11px; }
+      .modal-body { padding: 14px; gap: 12px; }
+      .modal-foot { margin: 4px -14px 0; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+      .modal-foot .btn { flex: 1 1 auto; justify-content: center; }
+      #toastHost { width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
+      .niche-pick-grid { gap: 7px; }
+      .niche-pick-card { padding: 9px 10px; font-size: 12px; }
     }
     @media print {
       .mobile-bottom-nav, .mobile-fab, #backupReminderBar { display: none !important; }
@@ -814,15 +838,18 @@
     .auth-overlay {
       position: fixed; inset: 0; z-index: 200;
       background: var(--bg-gradient);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-      overflow-y: auto;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: max(14px, env(safe-area-inset-top, 14px)) 12px max(24px, env(safe-area-inset-bottom, 24px));
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .auth-card {
+      margin: auto 0;
       width: 100%; max-width: 460px;
       background: var(--surface); border: 1.5px solid var(--gold-border);
-      border-radius: 24px; padding: 24px 22px; box-shadow: var(--shadow-lg);
+      border-radius: 20px; padding: 20px 16px; box-shadow: var(--shadow-lg);
       backdrop-filter: blur(14px);
     }
+    @media (min-width: 640px) { .auth-card { border-radius: 24px; padding: 24px 22px; } }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       padding: 4px; border-radius: 12px; background: var(--surface-alt);
@@ -1126,12 +1153,24 @@
         </div>
       </div>
 
+      <div id="recurringExpBanner" class="backup-reminder hidden no-print" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.45)">
+        <span id="recurringExpBannerText">🔁 مصروفات شهرية ثابتة جاهزة للتسجيل لهذا الشهر</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button id="btnRecQuickAddAll" type="button" class="btn btn-primary btn-sm">تسجيل الكل الآن</button>
+          <button id="btnRecReview" type="button" class="btn btn-outline btn-sm">مراجعة وتعديل</button>
+          <button id="btnRecSnooze" type="button" class="btn btn-outline btn-sm">لاحقاً</button>
+        </div>
+      </div>
+
       <div id="attentionBanner" class="attention-banner hidden">
         <div>
           <div id="attentionTitle" class="attention-title"></div>
           <div id="attentionDesc" class="attention-desc"></div>
         </div>
-        <button id="btnFocusAttention" type="button" class="btn btn-outline btn-sm" style="border-color:var(--warning);color:var(--warning)">عرضهم وإرسال واتساب</button>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button id="btnOpenWaQueue" type="button" class="btn btn-wa btn-sm">⚡ طابور واتساب السريع</button>
+          <button id="btnFocusAttention" type="button" class="btn btn-outline btn-sm" style="border-color:var(--warning);color:var(--warning)">عرضهم بالقائمة</button>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -1180,7 +1219,10 @@
             <span class="section-desc" style="font-size:11.5px">فودافون كاش أو إنستاباي لرسائل واتساب</span>
           </button>
         </div>
-        <button id="btnQuickStartDemo" type="button" class="owner-link-btn" style="font-size:12px">📋 أو جرّب البرنامج ببيانات تجريبية للتعلّم</button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:4px">
+          <button id="btnQuickStartImport" type="button" class="owner-link-btn" style="font-size:12px;color:var(--primary)">📥 استيراد عملاء من ملف Excel / CSV</button>
+          <button id="btnQuickStartDemo" type="button" class="owner-link-btn" style="font-size:12px">📋 أو جرّب ببيانات تجريبية للتعلّم</button>
+        </div>
       </div>
       <div id="clientsEmpty" class="card empty-state hidden">
         <h3>مفيش نتائج مطابقة حالياً</h3>
@@ -1620,6 +1662,10 @@
             <div style="font-size:13px;font-weight:800">📊 تصدير العملاء إلى Excel <span id="csvClientsLockTag" class="badge badge-warning" style="font-size:10px;padding:0 5px">Pro</span></div>
             <div class="section-desc">ملف .xlsx RTL منسّق وجاهز للطباعة</div>
           </button>
+          <button id="btnOpenImportClients" type="button" class="setting-tile" style="border-color:rgba(52,211,153,0.45)">
+            <div style="font-size:13px;font-weight:800">📥 استيراد عملاء من Excel / CSV</div>
+            <div class="section-desc">ارفع شيت عملاء مع معاينة وتجاهل المكرر</div>
+          </button>
           <button id="btnLoadNicheDemo" type="button" class="setting-tile">
             <div style="font-size:13px;font-weight:800">تحميل بيانات تجريبية</div>
             <div class="section-desc">لتجربة المجال المختار كديمو</div>
@@ -1635,7 +1681,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.2.0</strong> — يتم تنزيل التحديثات تلقائياً عند توفر الإنترنت دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.5.0</strong> — يتم تنزيل التحديثات تلقائياً عند توفر الإنترنت دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -1654,6 +1700,33 @@
           <button id="btnAddUser" type="button" class="btn btn-primary btn-sm">+ إضافة مستخدم جديد</button>
         </div>
         <div id="usersListBox" class="stack" style="gap:9px"></div>
+      </div>
+
+      <!-- STAFF ACTIVITY LOG CARD (Admin Only) -->
+      <div id="activityLogCard" class="card stack" style="gap:12px;grid-column:1 / -1">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <h2 class="section-title">🕵️ سجل حركات الموظفين (Activity Log)</h2>
+            <p class="section-desc">تابع كل حركة حضور، دفعة، إضافة، تعديل، أو حذف مع اسم المستخدم والوقت والتاريخ (آخر 400 حركة).</p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button id="btnExportActivityLog" type="button" class="btn btn-outline btn-sm">💾 تصدير السجل</button>
+            <button id="btnClearActivityLog" type="button" class="btn btn-danger-soft btn-sm">مسح السجل</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <input id="actLogSearch" type="search" class="field field-alt" placeholder="ابحث في الحركات أو اسم العميل..." style="flex:1;min-width:180px" />
+          <select id="actLogUserFilter" class="select field-alt" style="width:auto;min-width:140px"><option value="all">كل المستخدمين</option></select>
+          <select id="actLogTypeFilter" class="select field-alt" style="width:auto;min-width:140px">
+            <option value="all">كل الحركات</option>
+            <option value="attend">حضور وغياب</option>
+            <option value="payment">مدفوعات وتجديد</option>
+            <option value="client">عملاء واستيراد</option>
+            <option value="expense">مصروفات</option>
+            <option value="system">نظام ومستخدمين</option>
+          </select>
+        </div>
+        <div id="activityLogList" class="stack" style="gap:6px;max-height:360px;overflow-y:auto"></div>
       </div>
     </section>
   </main>
@@ -2342,6 +2415,103 @@
     </div>
   </div>
 
+  <!-- MODAL: PNG PAYMENT RECEIPT -->
+  <div id="receiptModal" class="modal-backdrop hidden no-print" style="z-index:115">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3>🧾 إيصال دفع جاهز للإرسال</h3>
+        <button data-close-modal="receiptModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center;gap:12px">
+        <canvas id="receiptCanvas" width="900" height="1140" style="width:100%;max-width:340px;height:auto;border-radius:14px;border:1.5px solid var(--gold-border);box-shadow:var(--shadow-lg)"></canvas>
+        <div class="form-row-2" style="width:100%">
+          <button id="btnDownloadReceiptPng" type="button" class="btn btn-primary">📥 تحميل الإيصال PNG</button>
+          <button id="btnCopyReceiptPng" type="button" class="btn btn-outline">📋 نسخ الصورة</button>
+        </div>
+        <a id="btnSendReceiptWa" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%">💬 إرسال ملخص الإيصال عبر واتساب</a>
+        <div class="section-desc" style="text-align:center;font-size:11px">تلميح: اضغط تحميل أو نسخ الصورة ثم أرفقها مباشرة في محادثة واتساب.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK WHATSAPP FOLLOW-UP QUEUE -->
+  <div id="waQueueModal" class="modal-backdrop hidden no-print" style="z-index:115">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h3>⚡ طابور متابعة واتساب السريع</h3>
+        <button data-close-modal="waQueueModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="gap:12px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+          <div id="waQFilterPills" class="pills-group">
+            <button data-wq-filter="attention" type="button" class="filter-pill active">الكل المحتاج متابعة</button>
+            <button data-wq-filter="expired" type="button" class="filter-pill">منتهي فقط</button>
+            <button data-wq-filter="expiring" type="button" class="filter-pill">قرب يخلص</button>
+            <button data-wq-filter="unpaid" type="button" class="filter-pill">عليه متبقي</button>
+          </div>
+          <span id="waQProgressBadge" class="badge badge-primary tabular">0 / 0</span>
+        </div>
+        <div class="today-progress-bar"><div id="waQProgressFill" class="today-progress-fill" style="width:0%"></div></div>
+        <div id="waQBody" class="stack" style="gap:10px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT CLIENTS FROM EXCEL / CSV -->
+  <div id="importClientsModal" class="modal-backdrop hidden no-print" style="z-index:115">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h3>📥 استيراد العملاء من Excel / CSV</h3>
+        <button data-close-modal="importClientsModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="gap:12px">
+        <div class="progress-box stack" style="gap:8px">
+          <div style="font-size:12.5px;font-weight:700">ارفع ملف <strong dir="ltr">.xlsx</strong> أو <strong dir="ltr">.csv</strong> فيه بيانات عملائك (يدعم الأعمدة العربية والإنجليزية تلقائياً: الاسم، الموبايل، الباقة، السعر، المدفوع، الحصص، ملاحظات).</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer">
+              📂 اختيار ملف Excel / CSV
+              <input id="importClientsFileInput" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" />
+            </label>
+            <button id="btnDownloadImportTemplate" type="button" class="btn btn-outline btn-sm">📄 تحميل نموذج جاهز (CSV)</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+          <input id="importSkipDupes" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--primary)" />
+          <span>تخطي الأرقام المكررة الموجودة مسبقاً تلقائياً</span>
+        </label>
+        <div id="importPreviewSummary" class="section-desc" style="font-weight:700"></div>
+        <div id="importPreviewWrap" class="table-wrap hidden" style="max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:12px">
+          <table style="min-width:560px">
+            <thead><tr><th>الاسم</th><th>الموبايل</th><th>الباقة</th><th>الحصص</th><th>السعر / المدفوع</th><th>الحالة</th></tr></thead>
+            <tbody id="importPreviewBody"></tbody>
+          </table>
+        </div>
+        <div class="modal-foot">
+          <button data-close-modal="importClientsModal" type="button" class="btn btn-outline">إلغاء</button>
+          <button id="btnConfirmImportClients" type="button" class="btn btn-primary" disabled>✅ استيراد العملاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECURRING MONTHLY EXPENSES REVIEW -->
+  <div id="recurringExpModal" class="modal-backdrop hidden no-print" style="z-index:115">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3>🔁 مراجعة المصروفات الشهرية الثابتة</h3>
+        <button data-close-modal="recurringExpModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="gap:10px">
+        <p class="section-desc" style="margin:0">اختر المصروفات المطلوب تسجيلها لشهر <strong id="recModalMonthLabel"></strong> وعدّل أي مبلغ قبل الحفظ:</p>
+        <div id="recModalList" class="stack" style="gap:8px;max-height:320px;overflow-y:auto"></div>
+        <div class="modal-foot">
+          <button data-close-modal="recurringExpModal" type="button" class="btn btn-outline">إلغاء</button>
+          <button id="btnRecConfirmSelected" type="button" class="btn btn-primary">✅ تسجيل المحدد الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <canvas id="confettiCanvas"></canvas>
   <div id="toastHost"></div>
 
@@ -2927,7 +3097,7 @@
     function createEmptyState(nicheKey = 'tutor') {
       return {
         settings: { businessName: 'الإدارة', niche: nicheKey, nicheLocked: false, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: '', soundEnabled: true },
-        packages: [], clients: [], payments: [], expenses: [], paymentAccounts: [], users: [defaultAdminUser()], templates: { ...DEFAULT_TEMPLATES },
+        packages: [], clients: [], payments: [], expenses: [], paymentAccounts: [], users: [defaultAdminUser()], activityLog: [], templates: { ...DEFAULT_TEMPLATES },
         license: defaultLicense()
       };
     }
@@ -2936,7 +3106,7 @@
       const demo = buildDemoData(nicheKey);
       return {
         settings: { businessName: demo.brand, niche: nicheKey, nicheLocked: true, currency: 'ج.م', countryCode: '20', lowAlert: 2, paymentInfo: '', soundEnabled: true },
-        packages: demo.packages, clients: demo.clients, payments: demo.payments, expenses: demo.expenses, paymentAccounts: [], users: [defaultAdminUser()], templates: { ...DEFAULT_TEMPLATES },
+        packages: demo.packages, clients: demo.clients, payments: demo.payments, expenses: demo.expenses, paymentAccounts: [], users: [defaultAdminUser()], activityLog: [], templates: { ...DEFAULT_TEMPLATES },
         license: defaultLicense()
       };
     }
@@ -2982,6 +3152,7 @@
         expenses: Array.isArray(p?.expenses) ? p.expenses : [],
         paymentAccounts: Array.isArray(p?.paymentAccounts) ? p.paymentAccounts : [],
         users: (Array.isArray(p?.users) && p.users.length > 0) ? p.users : [defaultAdminUser()],
+        activityLog: Array.isArray(p?.activityLog) ? p.activityLog.slice(0, 400) : [],
         templates: { ...DEFAULT_TEMPLATES, ...(p?.templates || {}) },
         license: lic
       };
@@ -3388,6 +3559,67 @@
         localStorage.setItem(dbKeyForPhone(meta.activePhone), JSON.stringify(state));
       } catch {}
     }
+    function logActivity(type, summary) {
+      if (!state) return;
+      state.activityLog = Array.isArray(state.activityLog) ? state.activityLog : [];
+      state.activityLog.unshift({
+        id: uid(),
+        at: new Date().toISOString(),
+        date: todayStr(),
+        time: new Date().toTimeString().slice(0, 5),
+        user: currentUser?.name || 'النظام',
+        role: currentUser?.isOwnerMaster ? 'owner' : (currentUser?.role || 'staff'),
+        type: type || 'system',
+        summary: String(summary || '')
+      });
+      if (state.activityLog.length > 400) state.activityLog.length = 400;
+    }
+    function renderActivityLog() {
+      const box = document.getElementById('activityLogList');
+      if (!box) return;
+      const list = Array.isArray(state.activityLog) ? state.activityLog : [];
+      const uSel = document.getElementById('actLogUserFilter');
+      if (uSel) {
+        const curU = uSel.value || 'all';
+        const uniq = [...new Set(list.map(x => x.user).filter(Boolean))];
+        uSel.innerHTML = `<option value="all">كل المستخدمين</option>` + uniq.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+        uSel.value = uniq.includes(curU) ? curU : 'all';
+      }
+      const q = normalizeArSearch(document.getElementById('actLogSearch')?.value || '');
+      const fUser = document.getElementById('actLogUserFilter')?.value || 'all';
+      const fType = document.getElementById('actLogTypeFilter')?.value || 'all';
+      const typeMap = {
+        attend: ['حضور', 'badge-success'],
+        payment: ['مدفوعات', 'badge-primary'],
+        client: ['عملاء', 'badge-muted'],
+        expense: ['مصروفات', 'badge-warning'],
+        system: ['نظام', 'badge-muted']
+      };
+      const filtered = list.filter(x => {
+        if (fUser !== 'all' && x.user !== fUser) return false;
+        if (fType !== 'all' && x.type !== fType) return false;
+        if (q && !normalizeArSearch(`${x.user} ${x.summary}`).includes(q)) return false;
+        return true;
+      }).slice(0, 120);
+      if (!filtered.length) {
+        box.innerHTML = `<div class="progress-box" style="text-align:center;font-size:12.5px;color:var(--muted)">لا توجد حركات مطابقة مسجّلة حتى الآن.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(x => {
+        const [tLbl, tCls] = typeMap[x.type] || ['حركة', 'badge-muted'];
+        const ic = x.role === 'owner' || x.role === 'admin' ? '👑' : '👤';
+        return `<div class="progress-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+            <span class="badge ${tCls}" style="flex:0 0 auto">${tLbl}</span>
+            <span style="font-size:12.5px;font-weight:700">${esc(x.summary)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex-shrink:0" class="tabular">
+            <span>${ic} ${esc(x.user)}</span>
+            <span dir="ltr">${esc(x.date)} ${esc(x.time || '')}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
     function normalizeArSearch(s) {
       return normalizeDigits(String(s || ''))
         .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
@@ -3427,6 +3659,7 @@
     function exportLoshaback(silent = false) {
       const meta = getMeta();
       state.settings.lastBackupAt = new Date().toISOString();
+      if (!silent) logActivity('system', 'حفظ نسخة احتياطية LOSHABACK.json');
       saveState();
       const payload = { backupName: 'LOSHABACK', version: 2, exportedAt: state.settings.lastBackupAt, phone: meta.activePhone || normalizeDigits(state.license?.phone || ''), deviceId: getDeviceId(), ...state };
       downloadBlob(JSON.stringify(payload, null, 2), 'LOSHABACK.json', 'application/json');
@@ -3616,6 +3849,7 @@
       c.history = c.history || [];
       c.history.unshift({ id: entryId, type: 'attend', date: todayStr(), time: new Date().toTimeString().slice(0, 5), note: c.mode === 'monthly' ? 'حضور شهري' : '' });
       lastUndoAction = { clientId: c.id, prevUsed, entryId };
+      logActivity('attend', c.mode === 'monthly' ? `تسجيل حضور ${c.name}` : `تسجيل حضور ${c.name} (-1 ${nicheInfo().session} • متبقي ${getClientStatus(c).remaining})`);
       saveState(); playChime('success'); renderAll();
       const st = getClientStatus(c), ni = nicheInfo();
       showToast(c.mode === 'monthly' ? `تم تسجيل حضور ${c.name}` : `تم خصم ${ni.session} من ${c.name} • متبقي ${st.remaining}`, {
@@ -3626,6 +3860,7 @@
             if (!target) return;
             target.used = lastUndoAction.prevUsed;
             target.history = (target.history || []).filter(h => h.id !== lastUndoAction.entryId);
+            logActivity('attend', `تراجع عن حضور ${target.name} وإرجاع الرصيد`);
             saveState(); playChime('undo'); renderAll(); showToast('تم التراجع وإرجاع الرصيد');
           }},
           { label: 'واتساب إثبات حضور', primary: true, onClick: () => openWaModal(c.id, st.key === 'expired' ? 'expired' : (st.key === 'expiring' ? 'expiring' : 'attend')) }
@@ -3638,6 +3873,7 @@
       if (!c) return;
       c.history = c.history || [];
       c.history.unshift({ id: uid(), type: 'absent', date: todayStr(), time: new Date().toTimeString().slice(0, 5), note: 'غياب بدون خصم' });
+      logActivity('attend', `تسجيل غياب ${c.name} بدون خصم`);
       saveState(); renderAll();
       showToast(`تم تسجيل غياب ${c.name} بدون خصم`, { actions: [{ label: 'مراسلة واتساب', primary: true, onClick: () => openWaModal(c.id, 'reminder') }] });
     }
@@ -3709,6 +3945,7 @@
     function renderClients() {
       const ni = nicheInfo(), monthPrefix = todayStr().slice(0, 7);
       renderBackupReminder();
+      renderRecurringExpBanner();
       let activeCount = 0, expiringCount = 0, expiredCount = 0, dueTotal = 0;
       const statuses = state.clients.map(c => {
         const s = getClientStatus(c);
@@ -4073,7 +4310,10 @@
           <td class="muted">${esc(p.note || 'دفعة اشتراك')}</td>
           <td><span class="badge badge-muted">${esc(p.method)}</span></td>
           <td class="tabular" style="font-weight:800;color:var(--success);white-space:nowrap">${fmtMoney(p.amount)}</td>
-          <td style="text-align:left"><button data-del-tx="${esc(p.id)}" type="button" style="background:none;border:none;color:var(--error);font-size:12px;font-weight:700;cursor:pointer">حذف</button></td>
+          <td style="text-align:left;white-space:nowrap">
+            <button data-receipt-tx="${esc(p.id)}" type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;margin-left:6px">🧾 إيصال</button>
+            <button data-del-tx="${esc(p.id)}" type="button" style="background:none;border:none;color:var(--error);font-size:12px;font-weight:700;cursor:pointer">حذف</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -4565,6 +4805,7 @@
       document.getElementById('btnExportPaymentsCsv')?.classList.toggle('hidden', !hasPerm('exports'));
       document.getElementById('btnExportClientsCsv')?.classList.toggle('hidden', !hasPerm('exports'));
       document.getElementById('usersManageCard')?.classList.toggle('hidden', !hasPerm('usersManage'));
+      document.getElementById('activityLogCard')?.classList.toggle('hidden', !hasPerm('usersManage'));
       const loginOv = document.getElementById('loginOverlay');
       const loginDev = document.getElementById('loginDeviceId');
       if (loginDev) loginDev.textContent = devId;
@@ -4698,12 +4939,15 @@
       if (ui.activeTab === 'payments') renderPayments();
       if (ui.activeTab === 'reports') renderReports();
       if (ui.activeTab === 'templates') renderTemplates();
-      if (ui.activeTab === 'settings') { renderSettings(); if (hasPerm('usersManage')) renderUsers(); }
+      if (ui.activeTab === 'settings') { renderSettings(); if (hasPerm('usersManage')) { renderUsers(); renderActivityLog(); } }
       if (ui.detailClientId && !document.getElementById('clientDetailModal').classList.contains('hidden')) renderClientDetailModal(ui.detailClientId);
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; }
+    function syncModalBodyState() {
+      document.body.classList.toggle('modal-open', document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0);
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); syncModalBodyState(); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; syncModalBodyState(); }
 
     function updateCfDuePreview() {
       const price = Math.max(0, Number(document.getElementById('cfPrice')?.value || 0));
@@ -5035,13 +5279,13 @@
       if (act('[data-toggle-freeze]')) {
         if (!requirePerm('clientsEdit', 'تجميد أو فك تجميد عميل')) return;
         const c = state.clients.find(x => x.id === act('[data-toggle-freeze]').dataset.toggleFreeze);
-        if (c) { c.frozen = !c.frozen; saveState(); renderAll(); showToast(c.frozen ? 'تم التجميد مؤقتاً' : 'تم فك التجميد'); }
+        if (c) { c.frozen = !c.frozen; logActivity('client', `${c.frozen ? 'تجميد' : 'فك تجميد'} باقة ${c.name}`); saveState(); renderAll(); showToast(c.frozen ? 'تم التجميد مؤقتاً' : 'تم فك التجميد'); }
         return;
       }
       if (act('[data-delete-client]')) {
         if (!requirePerm('clientsDelete', 'حذف عميل نهائياً')) return;
         const c = state.clients.find(x => x.id === act('[data-delete-client]').dataset.deleteClient);
-        if (c && confirm(`متأكد من حذف "${c.name}" نهائياً؟`)) { state.clients = state.clients.filter(x => x.id !== c.id); saveState(); closeModal('clientDetailModal'); renderAll(); showToast('تم حذف السجل'); }
+        if (c && confirm(`متأكد من حذف "${c.name}" نهائياً؟`)) { logActivity('client', `حذف العميل نهائياً: ${c.name}`); state.clients = state.clients.filter(x => x.id !== c.id); saveState(); closeModal('clientDetailModal'); renderAll(); showToast('تم حذف السجل'); }
         return;
       }
       if (act('[data-detail-tab]') && ui.detailClientId) { ui.detailTab = act('[data-detail-tab]').dataset.detailTab; return renderClientDetailModal(ui.detailClientId); }
@@ -5082,7 +5326,18 @@
         saveState(); renderPayments(); showToast('تم حذف وسيلة الدفع');
         return;
       }
-      if (act('[data-del-tx]') && confirm('حذف هذه العملية؟')) { state.payments = state.payments.filter(x => x.id !== act('[data-del-tx]').dataset.delTx); saveState(); return renderAll(); }
+      if (act('[data-receipt-tx]')) {
+        const tx = state.payments.find(x => x.id === act('[data-receipt-tx]').dataset.receiptTx);
+        if (tx) openReceiptModal(tx);
+        return;
+      }
+      if (act('[data-del-tx]') && confirm('حذف هذه العملية؟')) {
+        const txId = act('[data-del-tx]').dataset.delTx;
+        const tx = state.payments.find(x => x.id === txId);
+        if (tx) logActivity('payment', `حذف عملية دفع: ${tx.clientName} (${fmtMoney(tx.amount)})`);
+        state.payments = state.payments.filter(x => x.id !== txId);
+        saveState(); return renderAll();
+      }
       if (act('[data-tpl-id]')) { ui.selectedTemplate = act('[data-tpl-id]').dataset.tplId; return renderTemplates(); }
       if (act('[data-insert-var]')) {
         const ta = document.getElementById('tplTextarea'), v = act('[data-insert-var]').dataset.insertVar;
@@ -5167,13 +5422,21 @@
       };
       if (id) {
         const ex = state.clients.find(x => x.id === id); if (ex) Object.assign(ex, data);
+        logActivity('client', `تعديل بيانات ${data.name}`);
         saveState(); closeModal('clientFormModal'); renderAll(); showToast(`تم تحديث بيانات ${data.name}`);
       } else {
         const nc = { id: uid(), ...data, frozen: false, createdAt: todayStr(), history: [] };
         state.clients.unshift(nc);
-        if (data.paid > 0) state.payments.unshift({ id: uid(), clientId: nc.id, clientName: nc.name, amount: data.paid, method: document.getElementById('cfPayMethod').value, date: todayStr(), note: `اشتراك جديد — ${data.program}` });
+        let newTx = null;
+        if (data.paid > 0) {
+          newTx = { id: uid(), clientId: nc.id, clientName: nc.name, amount: data.paid, method: document.getElementById('cfPayMethod').value, date: todayStr(), note: `اشتراك جديد — ${data.program}` };
+          state.payments.unshift(newTx);
+        }
+        logActivity('client', `إضافة ${nicheInfo().client} جديد: ${data.name}${data.paid > 0 ? ` (مدفوع ${fmtMoney(data.paid)})` : ''}`);
         saveState(); playChime('success'); closeModal('clientFormModal'); renderAll();
-        showToast(`تم تسجيل ${data.name} بنجاح`, { actions: [{ label: 'رسالة ترحيب واتساب', primary: true, onClick: () => openWaModal(nc.id, 'welcome') }] });
+        const acts = [{ label: 'رسالة ترحيب واتساب', primary: true, onClick: () => openWaModal(nc.id, 'welcome') }];
+        if (newTx) acts.unshift({ label: '🧾 إيصال PNG', onClick: () => openReceiptModal(newTx) });
+        showToast(`تم تسجيل ${data.name} بنجاح`, { duration: 7000, actions: acts });
       }
     });
 
@@ -5186,9 +5449,16 @@
       const price = Math.max(0, Number(document.getElementById('rfPrice').value || 0)), paid = Math.max(0, Number(document.getElementById('rfPaid').value || 0));
       c.mode = m; c.total = m === 'monthly' ? 30 : cnt + roll; c.used = 0; c.frozen = false; c.price = price + st.due; c.paid = paid; c.expiry = document.getElementById('rfExpiry').value || addDays(todayStr(), 30);
       c.history = c.history || []; c.history.unshift({ id: uid(), type: 'renew', date: todayStr(), time: new Date().toTimeString().slice(0, 5), note: roll > 0 ? `تجديد + ترحيل ${roll}` : 'تجديد باقة جديدة' });
-      if (paid > 0) state.payments.unshift({ id: uid(), clientId: c.id, clientName: c.name, amount: paid, method: document.getElementById('rfPayMethod').value, date: todayStr(), note: `تجديد — ${c.program}` });
+      let newTx = null;
+      if (paid > 0) {
+        newTx = { id: uid(), clientId: c.id, clientName: c.name, amount: paid, method: document.getElementById('rfPayMethod').value, date: todayStr(), note: `تجديد — ${c.program}` };
+        state.payments.unshift(newTx);
+      }
+      logActivity('payment', `تجديد باقة ${c.name} (مدفوع ${fmtMoney(paid)})`);
       saveState(); playChime('success'); launchConfetti(); closeModal('renewModal'); renderAll();
-      showToast(`تم تجديد باقة ${c.name} بنجاح!`, { actions: [{ label: 'تأكيد واتساب', primary: true, onClick: () => openWaModal(c.id, 'welcome') }] });
+      const acts = [{ label: 'تأكيد واتساب', primary: true, onClick: () => openWaModal(c.id, 'welcome') }];
+      if (newTx) acts.unshift({ label: '🧾 إيصال PNG', onClick: () => openReceiptModal(newTx) });
+      showToast(`تم تجديد باقة ${c.name} بنجاح!`, { duration: 7000, actions: acts });
     });
 
     document.getElementById('payForm').addEventListener('submit', e => {
@@ -5197,9 +5467,14 @@
       const amt = Math.max(1, Number(document.getElementById('pfAmount').value || 0));
       c.paid = Number(c.paid || 0) + amt;
       const cleared = c.paid >= Number(c.price || 0);
-      state.payments.unshift({ id: uid(), clientId: c.id, clientName: c.name, amount: amt, method: document.getElementById('pfMethod').value, date: todayStr(), note: document.getElementById('pfNote').value.trim() || `دفعة من ${c.program}` });
+      const newTx = { id: uid(), clientId: c.id, clientName: c.name, amount: amt, method: document.getElementById('pfMethod').value, date: todayStr(), note: document.getElementById('pfNote').value.trim() || `دفعة من ${c.program}` };
+      state.payments.unshift(newTx);
+      logActivity('payment', `تسجيل دفعة من ${c.name}: ${fmtMoney(amt)} (${newTx.method})`);
       saveState(); playChime('success'); if (cleared) launchConfetti(); closeModal('payModal'); renderAll();
-      showToast(cleared ? `تم سداد كامل المبلغ من ${c.name}!` : `تم تسجيل ${fmtMoney(amt)} من ${c.name}`);
+      showToast(cleared ? `تم سداد كامل المبلغ من ${c.name}!` : `تم تسجيل ${fmtMoney(amt)} من ${c.name}`, {
+        duration: 7500,
+        actions: [{ label: '🧾 إيصال دفع PNG', primary: true, onClick: () => openReceiptModal(newTx) }]
+      });
     });
 
     document.getElementById('btnAddPackage').addEventListener('click', () => openModal('pkgModal'));
@@ -5325,9 +5600,11 @@
             expenses: Array.isArray(p.expenses) ? p.expenses : [],
             paymentAccounts: Array.isArray(p.paymentAccounts) ? p.paymentAccounts : [],
             users: (Array.isArray(p.users) && p.users.length > 0) ? p.users : ((state.users && state.users.length > 0) ? state.users : [defaultAdminUser()]),
+            activityLog: Array.isArray(p.activityLog) ? p.activityLog.slice(0, 400) : (state.activityLog || []),
             templates: { ...DEFAULT_TEMPLATES, ...(p.templates || {}) },
             license: nextLic
           };
+          logActivity('system', `استعادة نسخة احتياطية LOSHABACK.json (${p.clients.length} عميل)`);
           saveState(); renderAll();
           showToast(hadOtherDevice
             ? 'تمت استعادة البيانات من LOSHABACK.json — هذا جهاز آخر لذا يلزم كود تفعيل جديد لفتح مميزات Pro.'
@@ -5892,9 +6169,11 @@
       if (id) {
         const ex = state.expenses.find(x => x.id === id);
         if (ex) Object.assign(ex, data);
+        logActivity('expense', `تعديل مصروف: ${data.title} (${fmtMoney(data.amount)})`);
         showToast('تم تعديل المصروف');
       } else {
         state.expenses.unshift({ id: uid(), ...data });
+        logActivity('expense', `تسجيل مصروف: ${data.title} (${fmtMoney(data.amount)})${data.recurring ? ' • ثابت شهري' : ''}`);
         showToast(`تم تسجيل مصروف: ${fmtMoney(data.amount)}`);
       }
       saveState(); playChime('success'); closeModal('expenseModal'); renderAll();
@@ -6070,9 +6349,608 @@
       return false;
     };
 
+    // ============ v1.5.0 FEATURES ENGINE ============
+
+    // 1) Activity Log Controls
+    ['actLogSearch', 'actLogUserFilter', 'actLogTypeFilter'].forEach(id => {
+      document.getElementById(id)?.addEventListener(id === 'actLogSearch' ? 'input' : 'change', renderActivityLog);
+    });
+    document.getElementById('btnExportActivityLog')?.addEventListener('click', () => {
+      if (!requirePerm('usersManage', 'تصدير سجل الحركات')) return;
+      const payload = { exportedAt: new Date().toISOString(), business: state.settings.businessName, logs: state.activityLog || [] };
+      downloadBlob(JSON.stringify(payload, null, 2), `activity-log-${todayStr()}.json`, 'application/json');
+      showToast('تم تنزيل سجل الحركات بنجاح');
+    });
+    document.getElementById('btnClearActivityLog')?.addEventListener('click', () => {
+      if (!requirePerm('usersManage', 'مسح سجل الحركات')) return;
+      if (!confirm('متأكد من مسح سجل الحركات بالكامل؟')) return;
+      state.activityLog = [];
+      logActivity('system', 'تم مسح سجل الحركات القديم');
+      saveState(); renderActivityLog(); showToast('تم مسح سجل الحركات');
+    });
+
+    // 2) PNG Payment Receipt Generator
+    let activeReceiptTx = null;
+    function receiptCodeForTx(tx) {
+      const clean = String(tx?.id || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      return 'RCP-' + (clean.slice(-6) || '000001').padStart(6, '0');
+    }
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function drawReceiptCanvas(tx, client) {
+      const cv = document.getElementById('receiptCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#050f22');
+      bg.addColorStop(0.5, '#0b264e');
+      bg.addColorStop(1, '#18518b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gold outer frame
+      roundRectPath(ctx, 28, 28, W - 56, H - 56, 30);
+      ctx.fillStyle = 'rgba(7, 21, 46, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#f0c954';
+      ctx.stroke();
+
+      // Top gold accent bar
+      roundRectPath(ctx, 64, 62, W - 128, 8, 4);
+      ctx.fillStyle = '#f0c954';
+      ctx.fill();
+
+      const biz = state.settings.businessName || 'الإدارة';
+      const ni = nicheInfo();
+      const rcpNo = receiptCodeForTx(tx);
+      const due = client ? Math.max(0, Number(client.price || 0) - Number(client.paid || 0)) : 0;
+
+      ctx.textAlign = 'center';
+      ctx.direction = 'rtl';
+      ctx.fillStyle = '#f0c954';
+      ctx.font = '800 44px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText(biz, W / 2, 138);
+
+      ctx.fillStyle = '#b7c9e6';
+      ctx.font = '700 24px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText(ni.label, W / 2, 180);
+
+      // Receipt badge
+      roundRectPath(ctx, W / 2 - 190, 214, 380, 62, 31);
+      ctx.fillStyle = 'rgba(240, 201, 84, 0.16)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#f0c954';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 28px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText('🧾 إيصال استلام دفعة', W / 2, 256);
+
+      // Amount hero box
+      roundRectPath(ctx, 74, 312, W - 148, 170, 24);
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#34d399';
+      ctx.stroke();
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '700 24px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText('المبلغ المدفوع', W / 2, 362);
+      ctx.fillStyle = '#34d399';
+      ctx.font = '800 62px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText(fmtMoney(tx.amount), W / 2, 438);
+
+      // Detail rows
+      const rows = [
+        ['رقم الإيصال', rcpNo],
+        ['تاريخ الدفع', formatArabicDate(tx.date)],
+        ['اسم العميل', tx.clientName || (client ? client.name : '—')],
+        ['رقم الهاتف', (client && client.phone) ? client.phone : '—'],
+        ['البيان / الباقة', tx.note || (client ? client.program : 'دفعة اشتراك')],
+        ['طريقة الدفع', tx.method || '—'],
+        ['الرصيد المتبقي', due <= 0 ? 'مدفوع بالكامل ✓' : fmtMoney(due)]
+      ];
+      let y = 552;
+      rows.forEach(([lbl, val], idx) => {
+        roundRectPath(ctx, 74, y - 40, W - 148, 66, 14);
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.02)';
+        ctx.fill();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#b7c9e6';
+        ctx.font = '700 24px Cairo, Segoe UI, Tahoma, sans-serif';
+        ctx.fillText(lbl, W - 104, y + 3);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = (idx === rows.length - 1 && due <= 0) ? '#34d399' : '#f8fafc';
+        ctx.font = '800 24px Cairo, Segoe UI, Tahoma, sans-serif';
+        ctx.fillText(String(val).slice(0, 32), 104, y + 3);
+        y += 74;
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f0c954';
+      ctx.font = '700 22px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText('شكراً لثقتكم بنا 🌟', W / 2, H - 82);
+      ctx.fillStyle = 'rgba(183, 201, 230, 0.72)';
+      ctx.font = '600 18px Cairo, Segoe UI, Tahoma, sans-serif';
+      ctx.fillText('تم الإصدار عبر تطبيق الإدارة', W / 2, H - 48);
+    }
+    function openReceiptModal(tx) {
+      if (!tx) return;
+      activeReceiptTx = tx;
+      const client = state.clients.find(c => c.id === tx.clientId) || null;
+      drawReceiptCanvas(tx, client);
+      const rcpNo = receiptCodeForTx(tx);
+      const due = client ? Math.max(0, Number(client.price || 0) - Number(client.paid || 0)) : 0;
+      const msg = [
+        `🧾 *إيصال دفع — ${state.settings.businessName || 'الإدارة'}*`,
+        `رقم الإيصال: ${rcpNo}`,
+        `التاريخ: ${formatArabicDate(tx.date)}`,
+        `الاسم: ${tx.clientName}`,
+        `المبلغ المدفوع: ${fmtMoney(tx.amount)} (${tx.method || ''})`,
+        `البيان: ${tx.note || 'دفعة اشتراك'}`,
+        `المتبقي: ${due <= 0 ? 'مدفوع بالكامل ✓' : fmtMoney(due)}`,
+        ``,
+        `شكراً لتعاملكم معنا 🌟`
+      ].join('\n');
+      const waEl = document.getElementById('btnSendReceiptWa');
+      if (waEl) {
+        const phone = client?.phone ? formatWaPhone(client.phone) : '';
+        waEl.href = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      }
+      openModal('receiptModal');
+    }
+    document.getElementById('btnDownloadReceiptPng')?.addEventListener('click', () => {
+      const cv = document.getElementById('receiptCanvas');
+      if (!cv || !activeReceiptTx) return;
+      const a = document.createElement('a');
+      a.download = `${receiptCodeForTx(activeReceiptTx)}.png`;
+      a.href = cv.toDataURL('image/png');
+      a.click();
+      showToast('تم تحميل صورة الإيصال PNG بنجاح!');
+    });
+    document.getElementById('btnCopyReceiptPng')?.addEventListener('click', async () => {
+      const cv = document.getElementById('receiptCanvas');
+      if (!cv) return;
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+          if (blob) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            return showToast('تم نسخ صورة الإيصال — الصقها في واتساب مباشرة!');
+          }
+        }
+      } catch {}
+      showToast('المتصفح لا يدعم نسخ الصور مباشرة — اضغط «تحميل الإيصال PNG»');
+    });
+
+    // 3) Bulk WhatsApp Follow-Up Queue
+    let waQueueFilter = 'attention';
+    let waQueueList = [];
+    let waQueueDone = new Set();
+    let waQueueIdx = 0;
+    function buildWaQueueItems() {
+      return state.clients
+        .map(c => ({ c, s: getClientStatus(c) }))
+        .filter(({ s }) => {
+          if (waQueueFilter === 'expired') return s.key === 'expired';
+          if (waQueueFilter === 'expiring') return s.key === 'expiring';
+          if (waQueueFilter === 'unpaid') return s.due > 0;
+          return s.key === 'expired' || s.key === 'expiring' || s.due > 0;
+        })
+        .sort((a, b) => a.s.priority - b.s.priority || b.s.due - a.s.due);
+    }
+    function renderWaQueue() {
+      const body = document.getElementById('waQBody');
+      if (!body) return;
+      document.querySelectorAll('#waQFilterPills [data-wq-filter]').forEach(b => b.classList.toggle('active', b.dataset.wqFilter === waQueueFilter));
+      const total = waQueueList.length;
+      const doneCount = waQueueDone.size;
+      const badge = document.getElementById('waQProgressBadge');
+      const fill = document.getElementById('waQProgressFill');
+      if (badge) badge.textContent = `${doneCount} / ${total}`;
+      if (fill) fill.style.width = `${total ? Math.round((doneCount / total) * 100) : 0}%`;
+
+      if (!total) {
+        body.innerHTML = `<div class="progress-box" style="text-align:center;padding:22px"><strong style="color:var(--success)">✓ مفيش عملاء محتاجين متابعة في الفلتر ده حالياً!</strong></div>`;
+        return;
+      }
+      if (waQueueIdx >= total) {
+        body.innerHTML = `<div class="progress-box" style="text-align:center;padding:24px;border-color:var(--success)">
+          <div style="font-size:32px;margin-bottom:6px">🎉</div>
+          <strong style="font-size:16px;color:var(--success)">تمت متابعة جميع العملاء (${doneCount} من ${total})!</strong>
+          <div style="margin-top:12px"><button type="button" data-close-modal="waQueueModal" class="btn btn-primary btn-sm">إغلاق</button></div>
+        </div>`;
+        return;
+      }
+      const { c, s } = waQueueList[waQueueIdx];
+      const tplType = s.key === 'expired' ? 'expired' : (s.key === 'expiring' ? 'expiring' : 'unpaid');
+      const defaultMsg = buildMessage(tplType, c);
+      const waPhone = formatWaPhone(c.phone);
+      body.innerHTML = `
+        <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+          <div>
+            <div style="font-size:11px;color:var(--muted)">العميل رقم ${waQueueIdx + 1} من ${total}</div>
+            <strong style="font-size:16px">${esc(c.name)}</strong>
+            <div class="section-desc" dir="ltr" style="text-align:right">${esc(c.phone || 'بدون رقم')} • ${esc(c.program || '')}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge ${s.badgeClass}">${esc(s.label)}</span>
+            ${s.due > 0 ? `<span class="badge badge-warning tabular">متبقي ${fmtMoney(s.due)}</span>` : ''}
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="waQMsgText">نص الرسالة (يمكنك تعديله قبل الإرسال):</label>
+          <textarea id="waQMsgText" rows="5" class="textarea field-alt">${esc(defaultMsg)}</textarea>
+        </div>
+        <div class="form-row-3">
+          <button id="btnWaQSendNext" type="button" class="btn btn-wa" ${waPhone ? '' : 'disabled'}>💬 إرسال واتساب والتالي</button>
+          <button id="btnWaQCopyNext" type="button" class="btn btn-outline">📋 نسخ والتالي</button>
+          <button id="btnWaQSkip" type="button" class="btn btn-outline">⏭️ تخطي للتالي</button>
+        </div>
+      `;
+      document.getElementById('btnWaQSendNext')?.addEventListener('click', () => {
+        const msg = document.getElementById('waQMsgText')?.value || defaultMsg;
+        if (waPhone) window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        waQueueDone.add(c.id);
+        logActivity('system', `متابعة واتساب (طابور سريع): ${c.name}`);
+        saveState();
+        waQueueIdx++;
+        renderWaQueue();
+      });
+      document.getElementById('btnWaQCopyNext')?.addEventListener('click', () => {
+        const msg = document.getElementById('waQMsgText')?.value || defaultMsg;
+        copyText(msg, `تم نسخ رسالة ${c.name}`);
+        waQueueDone.add(c.id);
+        waQueueIdx++;
+        renderWaQueue();
+      });
+      document.getElementById('btnWaQSkip')?.addEventListener('click', () => {
+        waQueueIdx++;
+        renderWaQueue();
+      });
+    }
+    function openWaQueueModal() {
+      waQueueFilter = 'attention';
+      waQueueDone = new Set();
+      waQueueIdx = 0;
+      waQueueList = buildWaQueueItems();
+      renderWaQueue();
+      openModal('waQueueModal');
+    }
+    document.getElementById('btnOpenWaQueue')?.addEventListener('click', openWaQueueModal);
+    document.getElementById('waQFilterPills')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-wq-filter]');
+      if (!b) return;
+      waQueueFilter = b.dataset.wqFilter;
+      waQueueDone = new Set();
+      waQueueIdx = 0;
+      waQueueList = buildWaQueueItems();
+      renderWaQueue();
+    });
+
+    // 4) Excel (.xlsx) & CSV Client Importer
+    let importParsedRows = [];
+    function parseDelimitedText(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const firstLine = clean.split(/\r?\n/)[0] || '';
+      const delim = firstLine.includes('\t') ? '\t' : ((firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',');
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], nxt = clean[i + 1];
+        if (ch === '"') {
+          if (inQuotes && nxt === '"') { cell += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === delim && !inQuotes) {
+          row.push(cell.trim()); cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && nxt === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(x => x !== '')) rows.push(row);
+          row = []; cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+      row.push(cell.trim());
+      if (row.some(x => x !== '')) rows.push(row);
+      return rows;
+    }
+    async function inflateRawBytes(u8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(u8);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    async function unzipEntries(arrayBuf) {
+      const bytes = new Uint8Array(arrayBuf);
+      const dv = new DataView(arrayBuf);
+      const dec = new TextDecoder('utf-8');
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error('Invalid XLSX zip');
+      const cdCount = dv.getUint16(eocd + 10, true);
+      let off = dv.getUint32(eocd + 16, true);
+      const files = {};
+      for (let i = 0; i < cdCount; i++) {
+        if (dv.getUint32(off, true) !== 0x02014b50) break;
+        const method = dv.getUint16(off + 10, true);
+        const compSize = dv.getUint32(off + 20, true);
+        const nameLen = dv.getUint16(off + 28, true);
+        const extraLen = dv.getUint16(off + 30, true);
+        const commentLen = dv.getUint16(off + 32, true);
+        const localOff = dv.getUint32(off + 42, true);
+        const name = dec.decode(bytes.subarray(off + 46, off + 46 + nameLen));
+        const lNameLen = dv.getUint16(localOff + 26, true);
+        const lExtraLen = dv.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const slice = bytes.subarray(dataStart, dataStart + compSize);
+        if (method === 0) files[name] = dec.decode(slice);
+        else if (method === 8) files[name] = dec.decode(await inflateRawBytes(slice));
+        off += 46 + nameLen + extraLen + commentLen;
+      }
+      return files;
+    }
+    function colLettersToIdx(ref) {
+      const m = /^[A-Z]+/i.exec(ref || '');
+      if (!m) return -1;
+      let idx = 0;
+      for (const ch of m[0].toUpperCase()) idx = idx * 26 + (ch.charCodeAt(0) - 64);
+      return idx - 1;
+    }
+    async function parseSimpleXlsx(arrayBuf) {
+      const files = await unzipEntries(arrayBuf);
+      const dp = new DOMParser();
+      const shared = [];
+      if (files['xl/sharedStrings.xml']) {
+        const sDoc = dp.parseFromString(files['xl/sharedStrings.xml'], 'application/xml');
+        sDoc.querySelectorAll('si').forEach(si => {
+          shared.push([...si.querySelectorAll('t')].map(t => t.textContent || '').join(''));
+        });
+      }
+      const sheetName = files['xl/worksheets/sheet1.xml']
+        ? 'xl/worksheets/sheet1.xml'
+        : Object.keys(files).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
+      if (!sheetName) throw new Error('No sheet found');
+      const doc = dp.parseFromString(files[sheetName], 'application/xml');
+      const rows = [];
+      doc.querySelectorAll('sheetData > row').forEach(rEl => {
+        const rArr = [];
+        rEl.querySelectorAll('c').forEach(cEl => {
+          const ci = colLettersToIdx(cEl.getAttribute('r'));
+          const t = cEl.getAttribute('t');
+          let v = '';
+          if (t === 's') v = shared[Number(cEl.querySelector('v')?.textContent || 0)] || '';
+          else if (t === 'inlineStr') v = [...cEl.querySelectorAll('t')].map(x => x.textContent || '').join('');
+          else v = cEl.querySelector('v')?.textContent || '';
+          if (ci >= 0) rArr[ci] = String(v).trim();
+          else rArr.push(String(v).trim());
+        });
+        if (rArr.some(x => x && x !== '')) rows.push(rArr.map(x => x || ''));
+      });
+      return rows;
+    }
+    function mapImportRows(rawRows) {
+      if (!rawRows.length) return [];
+      const headers = rawRows[0].map(h => normalizeArSearch(h));
+      const findCol = keys => headers.findIndex(h => keys.some(k => h.includes(normalizeArSearch(k))));
+      const cName = findCol(['الاسم', 'اسم', 'الطالب', 'المتدرب', 'العميل', 'المريض', 'اللاعب', 'name']);
+      const cPhone = findCol(['موبايل', 'هاتف', 'تليفون', 'واتساب', 'رقم', 'phone', 'mobile', 'tel']);
+      const cProg = findCol(['الباقه', 'الماده', 'البرنامج', 'الكورس', 'الخطة', 'الخدمة', 'program', 'package', 'course']);
+      const cTotal = findCol(['حصص', 'جلسات', 'اجمالي', 'عدد', 'محاضرات', 'total', 'count', 'sessions']);
+      const cPrice = findCol(['سعر', 'قيمه', 'المبلغ', 'price', 'fee', 'amount']);
+      const cPaid = findCol(['مدفوع', 'دفع', 'مسدد', 'paid']);
+      const cNotes = findCol(['ملاحظ', 'note']);
+      const hasHeader = cName >= 0 || cPhone >= 0;
+      const dataRows = hasHeader ? rawRows.slice(1) : rawRows;
+      const iName = hasHeader ? cName : 0;
+      const iPhone = hasHeader ? cPhone : 1;
+      const iProg = hasHeader ? cProg : 2;
+      const iTotal = hasHeader ? cTotal : 3;
+      const iPrice = hasHeader ? cPrice : 4;
+      const iPaid = hasHeader ? cPaid : 5;
+      const iNotes = hasHeader ? cNotes : 6;
+      const existingPhones = new Set((state.clients || []).map(c => normalizeDigits(c.phone || '')).filter(Boolean));
+      const seenPhones = new Set();
+      return dataRows.map(r => {
+        const name = String(iName >= 0 ? (r[iName] || '') : '').trim();
+        const phone = normalizeDigits(iPhone >= 0 ? (r[iPhone] || '') : '');
+        const program = String(iProg >= 0 ? (r[iProg] || '') : '').trim() || 'باقة قياسية';
+        const total = Math.max(1, Number(normalizeDigits(iTotal >= 0 ? (r[iTotal] || '8') : '8')) || 8);
+        const price = Math.max(0, Number(normalizeDigits(iPrice >= 0 ? (r[iPrice] || '0') : '0')) || 0);
+        const paid = Math.max(0, Number(normalizeDigits(iPaid >= 0 ? (r[iPaid] || String(price)) : String(price))) || 0);
+        const notes = String(iNotes >= 0 ? (r[iNotes] || '') : '').trim();
+        const isDup = !!(phone && (existingPhones.has(phone) || seenPhones.has(phone)));
+        if (phone) seenPhones.add(phone);
+        return { name, phone, program, total, price, paid, notes, isDup };
+      }).filter(x => x.name.length > 0);
+    }
+    function renderImportPreview() {
+      const skip = document.getElementById('importSkipDupes')?.checked ?? true;
+      const sumEl = document.getElementById('importPreviewSummary');
+      const wrap = document.getElementById('importPreviewWrap');
+      const body = document.getElementById('importPreviewBody');
+      const btn = document.getElementById('btnConfirmImportClients');
+      if (!importParsedRows.length) {
+        if (sumEl) sumEl.textContent = '';
+        wrap?.classList.add('hidden');
+        if (btn) btn.disabled = true;
+        return;
+      }
+      const ready = importParsedRows.filter(r => !skip || !r.isDup);
+      const dupCount = importParsedRows.filter(r => r.isDup).length;
+      if (sumEl) sumEl.textContent = `تمت قراءة ${importParsedRows.length} صف • جاهز للاستيراد: ${ready.length}${dupCount ? ` • مكرر: ${dupCount}` : ''}`;
+      wrap?.classList.remove('hidden');
+      if (btn) { btn.disabled = !ready.length; btn.textContent = `✅ استيراد ${ready.length} عميل`; }
+      if (body) {
+        body.innerHTML = importParsedRows.slice(0, 80).map(r => `
+          <tr>
+            <td style="font-weight:700">${esc(r.name)}</td>
+            <td dir="ltr" class="tabular">${esc(r.phone || '—')}</td>
+            <td>${esc(r.program)}</td>
+            <td class="tabular">${r.total}</td>
+            <td class="tabular">${fmtMoney(r.price)} / ${fmtMoney(r.paid)}</td>
+            <td>${r.isDup ? `<span class="badge badge-warning">${skip ? 'سيتم تخطيه (مكرر)' : 'مكرر'}</span>` : `<span class="badge badge-success">جاهز</span>`}</td>
+          </tr>
+        `).join('');
+      }
+    }
+    function openImportClientsModal() {
+      if (!requirePerm('clientsEdit', 'استيراد العملاء')) return;
+      importParsedRows = [];
+      const inp = document.getElementById('importClientsFileInput');
+      if (inp) inp.value = '';
+      renderImportPreview();
+      openModal('importClientsModal');
+    }
+    document.getElementById('btnOpenImportClients')?.addEventListener('click', openImportClientsModal);
+    document.getElementById('btnQuickStartImport')?.addEventListener('click', openImportClientsModal);
+    document.getElementById('importSkipDupes')?.addEventListener('change', renderImportPreview);
+    document.getElementById('btnDownloadImportTemplate')?.addEventListener('click', () => {
+      const bom = '\uFEFF';
+      const csv = bom + [
+        'الاسم,الموبايل,الباقة,الحصص,السعر,المدفوع,ملاحظات',
+        'أحمد محمود,01012345678,رياضيات - 8 حصص,8,1200,1200,عميل صباحي',
+        'سارة علي,01198765432,إنجليزي - 8 حصص,8,1000,500,متبقي 500'
+      ].join('\r\n');
+      downloadBlob(csv, 'eledara-import-template.csv', 'text/csv;charset=utf-8');
+      showToast('تم تحميل النموذج الجاهز — املأه في Excel واحفظه ثم ارفعه هنا');
+    });
+    document.getElementById('importClientsFileInput')?.addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        let rows = [];
+        if (/\.xlsx$/i.test(f.name)) {
+          if (typeof DecompressionStream === 'undefined') {
+            showToast('متصفحك لا يدعم قراءة .xlsx مباشرة — احفظ الملف بصيغة CSV ثم ارفعه');
+            return;
+          }
+          rows = await parseSimpleXlsx(await f.arrayBuffer());
+        } else {
+          rows = parseDelimitedText(await f.text());
+        }
+        importParsedRows = mapImportRows(rows);
+        if (!importParsedRows.length) showToast('لم يتم العثور على صفوف عملاء صالحة في الملف');
+        renderImportPreview();
+      } catch {
+        showToast('تعذّر قراءة الملف — تأكد أنه .xlsx غير مشفر أو احفظه بصيغة .csv');
+      }
+    });
+    document.getElementById('btnConfirmImportClients')?.addEventListener('click', () => {
+      const skip = document.getElementById('importSkipDupes')?.checked ?? true;
+      const toAdd = importParsedRows.filter(r => !skip || !r.isDup);
+      if (!toAdd.length) return;
+      const exp = addDays(todayStr(), 30);
+      toAdd.forEach(r => {
+        const nc = { id: uid(), name: r.name, phone: r.phone, altPhone: '', program: r.program, mode: 'sessions', total: r.total, used: 0, price: r.price, paid: r.paid, expiry: exp, time: '16:00', days: [], notes: r.notes, frozen: false, createdAt: todayStr(), history: [] };
+        state.clients.unshift(nc);
+        if (r.paid > 0) state.payments.unshift({ id: uid(), clientId: nc.id, clientName: nc.name, amount: r.paid, method: 'كاش', date: todayStr(), note: `استيراد — ${r.program}` });
+      });
+      logActivity('client', `استيراد ${toAdd.length} عميل من ملف Excel / CSV`);
+      saveState(); playChime('success'); launchConfetti(); closeModal('importClientsModal'); renderAll();
+      showToast(`🎉 تم استيراد ${toAdd.length} عميل بنجاح!`);
+    });
+
+    // 5) Recurring Monthly Expense Auto-Reminder
+    function getPendingRecurringExpenses() {
+      const curYM = todayStr().slice(0, 7);
+      const curKeys = new Set((state.expenses || []).filter(e => (e.date || '').startsWith(curYM)).map(e => normalizeArSearch(`${e.category}|${e.title}`)));
+      const latestMap = new Map();
+      (state.expenses || [])
+        .filter(e => e.recurring && (e.date || '').slice(0, 7) < curYM)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .forEach(e => {
+          const k = normalizeArSearch(`${e.category}|${e.title}`);
+          if (!curKeys.has(k) && !latestMap.has(k)) latestMap.set(k, e);
+        });
+      return [...latestMap.values()];
+    }
+    function renderRecurringExpBanner() {
+      const bar = document.getElementById('recurringExpBanner');
+      if (!bar) return;
+      const snoozed = (() => { try { return sessionStorage.getItem('eledara_rec_snooze') === todayStr(); } catch { return false; } })();
+      const pending = hasPerm('expensesEdit') ? getPendingRecurringExpenses() : [];
+      const show = !!currentUser && !snoozed && pending.length > 0;
+      bar.classList.toggle('hidden', !show);
+      if (show) {
+        const sum = pending.reduce((a, b) => a + Number(b.amount || 0), 0);
+        const mIdx = Number(todayStr().slice(5, 7)) - 1;
+        const txt = document.getElementById('recurringExpBannerText');
+        if (txt) txt.textContent = `🔁 عندك ${pending.length} مصروفات ثابتة (${fmtMoney(sum)}) لم تُسجَّل لشهر ${MONTHS_AR[mIdx] || ''} بعد`;
+      }
+    }
+    function commitRecurringExpenses(items) {
+      if (!items.length) return;
+      const today = todayStr();
+      items.forEach(it => {
+        state.expenses.unshift({ id: uid(), category: it.category, date: today, title: it.title, amount: Math.max(0.01, Number(it.amount || 0)), method: it.method || 'كاش', recurring: true });
+      });
+      const sum = items.reduce((a, b) => a + Number(b.amount || 0), 0);
+      logActivity('expense', `تسجيل ${items.length} مصروفات شهرية ثابتة (${fmtMoney(sum)})`);
+      saveState(); playChime('success'); renderAll();
+      showToast(`✅ تم تسجيل ${items.length} مصروفات شهرية ثابتة (${fmtMoney(sum)})`);
+    }
+    document.getElementById('btnRecQuickAddAll')?.addEventListener('click', () => {
+      const pending = getPendingRecurringExpenses();
+      if (!pending.length) return;
+      commitRecurringExpenses(pending);
+    });
+    document.getElementById('btnRecSnooze')?.addEventListener('click', () => {
+      try { sessionStorage.setItem('eledara_rec_snooze', todayStr()); } catch {}
+      document.getElementById('recurringExpBanner')?.classList.add('hidden');
+    });
+    document.getElementById('btnRecReview')?.addEventListener('click', () => {
+      const pending = getPendingRecurringExpenses();
+      const mIdx = Number(todayStr().slice(5, 7)) - 1;
+      const ml = document.getElementById('recModalMonthLabel');
+      if (ml) ml.textContent = `${MONTHS_AR[mIdx] || ''} ${todayStr().slice(0, 4)}`;
+      const box = document.getElementById('recModalList');
+      if (box) {
+        box.innerHTML = pending.map((p, i) => `
+          <div class="progress-box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <input type="checkbox" data-rec-chk="${i}" checked style="width:17px;height:17px;accent-color:var(--primary)" />
+            <div style="flex:1;min-width:140px">
+              <strong style="font-size:13px">${esc(p.title)}</strong>
+              <div class="section-desc" style="font-size:11px">${esc(p.category)} • ${esc(p.method || 'كاش')}</div>
+            </div>
+            <input type="number" data-rec-amt="${i}" value="${Number(p.amount || 0)}" min="1" step="any" class="field field-alt tabular" style="width:110px;text-align:center" />
+          </div>
+        `).join('');
+      }
+      openModal('recurringExpModal');
+    });
+    document.getElementById('btnRecConfirmSelected')?.addEventListener('click', () => {
+      const pending = getPendingRecurringExpenses();
+      const chosen = [];
+      pending.forEach((p, i) => {
+        const chk = document.querySelector(`[data-rec-chk="${i}"]`);
+        const amt = document.querySelector(`[data-rec-amt="${i}"]`);
+        if (chk && chk.checked) chosen.push({ ...p, amount: Math.max(0.01, Number(amt?.value || p.amount)) });
+      });
+      if (!chosen.length) return showToast('اختر مصروفاً واحداً على الأقل');
+      closeModal('recurringExpModal');
+      commitRecurringExpenses(chosen);
+    });
+
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK)
-    const APP_VERSION = '1.4.0';
-    const APP_BUILD = 6;
+    const APP_VERSION = '1.5.0';
+    const APP_BUILD = 7;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     function setUpdateStatus(msg) {
