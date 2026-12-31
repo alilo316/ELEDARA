@@ -94,7 +94,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+    html, body { margin: 0; padding: 0; overflow-x: clip; max-width: 100%; }
     body {
       font-family: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
       background-color: var(--bg);
@@ -105,14 +105,15 @@
       line-height: 1.55;
       min-height: 100vh;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
+      touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.2s ease;
     }
     button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button, .btn, .kpi-card, .client-card, .card { touch-action: manipulation; }
     a { text-decoration: none; color: inherit; }
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
@@ -130,6 +131,7 @@
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--gold-border);
       box-shadow: var(--shadow-sm);
+      touch-action: pan-y;
     }
     .header-top {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1736,7 +1738,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.1</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.2</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -7065,8 +7067,8 @@
     });
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.6.1';
-    const APP_BUILD = 9;
+    const APP_VERSION = '1.6.2';
+    const APP_BUILD = 10;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';

@@ -1,9 +1,9 @@
 {
-  "version": "1.6.1",
-  "build": 9,
+  "version": "1.6.2",
+  "build": 10,
   "releasedAt": "2026-12-31",
-  "notes": "v1.6.1: User-choice OTA update banner with Later button (no forced auto-reload)",
-  "indexSha256": "3c3ef6b6c097c7b059a466f8e15c408b231f15f28b743be7b3efa0162d6910d3",
+  "notes": "v1.6.2: Fix Android WebView root scroll & touch-action across entire screen",
+  "indexSha256": "147a01e9ce58a46a70276f3ebf72f8e7e44788e587a285c154e92cdc010da6bc",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
