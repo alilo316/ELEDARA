@@ -1,9 +1,9 @@
 {
-  "version": "1.6.2",
-  "build": 10,
+  "version": "1.6.3",
+  "build": 11,
   "releasedAt": "2026-12-31",
-  "notes": "v1.6.2: Fix Android WebView root scroll & touch-action across entire screen",
-  "indexSha256": "147a01e9ce58a46a70276f3ebf72f8e7e44788e587a285c154e92cdc010da6bc",
+  "notes": "v1.6.3: Owner code lock for niche change + rename tab to رسايل الواتساب + copyright text update",
+  "indexSha256": "09d9f30594b8173f10ebdd252d30c793bd662cba19ff081438796ac6ac1ae599",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",

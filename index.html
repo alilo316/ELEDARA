@@ -1105,7 +1105,7 @@
             <span>التقارير والمصروفات</span>
             <span id="tabReportsBadge" class="badge badge-muted tabular">صافي</span>
           </button>
-          <button data-tab="templates" class="tab-btn" type="button"><span>قوالب واتساب</span></button>
+          <button data-tab="templates" class="tab-btn" type="button"><span>رسايل الواتساب</span></button>
           <button data-tab="settings" class="tab-btn" type="button"><span>الإعدادات والنسخ</span></button>
         </nav>
       </div>
@@ -1579,7 +1579,7 @@
     <!-- WHATSAPP TEMPLATES -->
     <section id="view-templates" class="stack hidden">
       <div class="card">
-        <h2 class="section-title">استوديو قوالب رسائل واتساب</h2>
+        <h2 class="section-title">رسايل الواتساب</h2>
         <p class="section-desc">خصّص لهجة رسائلك مرة واحدة (مصري / خليجي / فصحى). بيانات العميل وطريقة التحويل بتتحط تلقائياً.</p>
       </div>
       <div class="grid-tpl">
@@ -1738,7 +1738,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.2</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.3</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -1794,7 +1794,7 @@
       <div id="footerLogoSlot" class="footer-logo-slot">
         <img id="footerLogoImg" class="hidden" alt="شعار علي خلاف" />
       </div>
-      <p class="footer-copy">حقوق التصميم والنشر محفوظة © علي خلاف 2027</p>
+      <p class="footer-copy">جميع الحقوق محفوظة © علي خلاف 2027</p>
       <div class="footer-meta no-print">
         <span id="footerLicenseStatus">نسخة تجريبية</span>
         <span>•</span>
@@ -2407,8 +2407,10 @@
               <option value="music">دروس موسيقى / رسم / فنون</option>
               <option value="consulting">استشارات / كوتشينج</option>
             </select>
+            <input id="ownerNichePinInput" type="password" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="كود المالك للتأكيد" class="field field-alt tabular" style="width:140px;text-align:center" />
             <button id="btnOwnerChangeNiche" type="button" class="btn btn-outline btn-sm">تطبيق الفئة</button>
           </div>
+          <div id="ownerNichePinErr" class="badge badge-error hidden" style="justify-content:center;padding:6px;border-radius:8px">كود المالك غير صحيح — نفس كود الفتح السري مطلوب لتغيير النشاط</div>
         </div>
 
         <!-- Phone DB Switcher & Delete -->
@@ -2453,7 +2455,7 @@
     <button type="button" class="mob-nav-btn" data-mob-tab="today"><span class="mob-ic">📅</span><span>اليوم</span></button>
     <button type="button" class="mob-nav-btn" data-mob-tab="payments"><span class="mob-ic">💳</span><span>التحصيل</span></button>
     <button type="button" class="mob-nav-btn" data-mob-tab="reports"><span class="mob-ic">📊</span><span>التقارير</span></button>
-    <button type="button" class="mob-nav-btn" data-mob-tab="templates"><span class="mob-ic">💬</span><span>القوالب</span></button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="templates"><span class="mob-ic">💬</span><span>رسايل الواتساب</span></button>
     <button type="button" class="mob-nav-btn" data-mob-tab="settings"><span class="mob-ic">⚙️</span><span>الإعدادات</span></button>
   </nav>
   <button id="mobileFabAdd" type="button" class="mobile-fab hidden no-print" title="إضافة جديدة" aria-label="إضافة جديدة">+</button>
@@ -3070,7 +3072,7 @@
       ['reports', 'عرض التقارير المالية وصافي الربح'],
       ['expensesEdit', 'إضافة وتعديل وحذف المصروفات'],
       ['exports', 'تصدير Excel (.xlsx) وطباعة / PDF وكارت PNG وواتساب التقرير'],
-      ['templates', 'قوالب رسائل واتساب'],
+      ['templates', 'رسايل الواتساب'],
       ['settings', 'الإعدادات والنسخ الاحتياطي LOSHABACK'],
       ['usersManage', 'إدارة المستخدمين والصلاحيات (مدير فقط)']
     ];
@@ -3399,7 +3401,7 @@
       ];
       return _zipStore(files);
     }
-    function _makeStyledSheet(name, brand, subtitle, headers, dataRows, widths, { totalRow = null, copyright = 'حقوق التصميم والنشر محفوظة © علي خلاف 2027' } = {}) {
+    function _makeStyledSheet(name, brand, subtitle, headers, dataRows, widths, { totalRow = null, copyright = 'جميع الحقوق محفوظة © علي خلاف 2027' } = {}) {
       const colCount = headers.length;
       const lastCol = _colLet(colCount - 1);
       const nulls = Array(colCount - 1).fill(null);
@@ -6110,11 +6112,25 @@
       wipePhoneDb(targetPh === 'القاعدة الحالية' ? '' : targetPh, autoBk);
       playChime('success'); closeModal('ownerModal');
     });
+    document.getElementById('ownerNichePinInput')?.addEventListener('input', () => {
+      document.getElementById('ownerNichePinErr')?.classList.add('hidden');
+    });
     document.getElementById('btnOwnerChangeNiche')?.addEventListener('click', () => {
       const ch = document.getElementById('ownerNicheSelect')?.value || '';
       if (!NICHES[ch]) return;
+      const pinEl = document.getElementById('ownerNichePinInput');
+      const errEl = document.getElementById('ownerNichePinErr');
+      if (!isAuthorizedOwnerPassword(pinEl?.value || '')) {
+        errEl?.classList.remove('hidden');
+        playChime('undo');
+        pinEl?.focus();
+        return;
+      }
+      if (pinEl) pinEl.value = '';
+      errEl?.classList.add('hidden');
       state.settings.niche = ch;
       state.settings.nicheLocked = true;
+      logActivity?.('settings', `تغيير مجال النشاط (بكود المالك) إلى: ${NICHES[ch].label}`);
       saveState(); renderAll();
       showToast(`✅ تم تغيير مجال النشاط (للمالك) إلى: ${NICHES[ch].label}`);
     });
@@ -7067,8 +7083,8 @@
     });
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.6.2';
-    const APP_BUILD = 10;
+    const APP_VERSION = '1.6.3';
+    const APP_BUILD = 11;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';
