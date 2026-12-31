@@ -635,6 +635,29 @@
     html[data-theme="light"] .niche-pick-card { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
     html[data-theme="light"] .niche-pick-card.active { background: #fef9c3; border-color: #ca8a04; }
 
+    /* v1.6.0 Smart Daily Pulse */
+    .daily-pulse {
+      border-radius: 16px; border: 1px solid var(--gold-border);
+      background: linear-gradient(135deg, rgba(11, 34, 70, 0.86), rgba(20, 62, 114, 0.72));
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    html[data-theme="light"] .daily-pulse {
+      background: linear-gradient(135deg, #ffffff, #eef6ff); border-color: #cbd5e1;
+    }
+    .daily-pulse-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .daily-pulse-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 639px) { .daily-pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .daily-pulse-span2 { grid-column: span 2; } }
+    .pulse-chip {
+      padding: 8px 10px; border-radius: 12px; background: var(--surface-alt);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px;
+    }
+    .pulse-chip-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .pulse-chip-val { font-size: 14.5px; font-weight: 800; }
+
     /* v1.4.0 Speed & Ease-of-Use UX Styles */
     .search-clear-btn {
       position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
@@ -1145,6 +1168,34 @@
         </button>
       </div>
 
+      <div id="dailyPulseBar" class="daily-pulse hidden no-print">
+        <div class="daily-pulse-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:800;color:var(--primary)">⚡ نبض اليوم السريع</span>
+            <span id="dailyPulseDate" class="badge badge-primary" style="font-size:10.5px"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <button id="btnPulseGoToday" type="button" class="btn btn-outline btn-sm">📅 جدول اليوم</button>
+            <button id="btnPulseAddExpense" type="button" class="btn btn-outline btn-sm">➖ مصروف</button>
+            <button id="btnToggleDailyPulse" type="button" class="btn btn-outline btn-sm" title="طي / إظهار">▾</button>
+          </div>
+        </div>
+        <div id="dailyPulseBody" class="daily-pulse-grid">
+          <div class="pulse-chip">
+            <span class="pulse-chip-lbl">تحصيل اليوم</span>
+            <strong id="pulseTodayRev" class="pulse-chip-val tabular" style="color:var(--success)">0</strong>
+          </div>
+          <div class="pulse-chip">
+            <span class="pulse-chip-lbl">صافي الشهر</span>
+            <strong id="pulseMonthNet" class="pulse-chip-val tabular">0</strong>
+          </div>
+          <div class="pulse-chip daily-pulse-span2">
+            <span class="pulse-chip-lbl">مواعيد اليوم</span>
+            <strong id="pulseTodaySessions" class="pulse-chip-val tabular" style="color:var(--primary)">0 / 0</strong>
+          </div>
+        </div>
+      </div>
+
       <div id="backupReminderBar" class="backup-reminder hidden no-print">
         <span id="backupReminderText">💾 لحماية بياناتك: احفظ نسخة احتياطية LOSHABACK.json الآن</span>
         <div style="display:flex;gap:7px;flex-wrap:wrap">
@@ -1190,6 +1241,7 @@
           </div>
           <select id="sortSelect" aria-label="الترتيب" class="select" style="width:auto;min-width:128px;font-size:12px;font-weight:700;padding:7px 10px">
             <option value="priority">الأهم أولاً</option>
+            <option value="newest">الأحدث إضافة</option>
             <option value="remaining_asc">الأقل رصيداً</option>
             <option value="name">بالاسم</option>
             <option value="due_desc">الأكثر متبقياً</option>
@@ -1681,7 +1733,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.5.0</strong> — يتم تنزيل التحديثات تلقائياً عند توفر الإنترنت دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.0</strong> — يتم التحديث تلقائياً وبشكل فوري عند توفر أي نسخة جديدة دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -3944,6 +3996,7 @@
 
     function renderClients() {
       const ni = nicheInfo(), monthPrefix = todayStr().slice(0, 7);
+      renderDailyPulse();
       renderBackupReminder();
       renderRecurringExpBanner();
       let activeCount = 0, expiringCount = 0, expiredCount = 0, dueTotal = 0;
@@ -3986,6 +4039,7 @@
         return s.key === ui.filter;
       }).sort((a, b) => {
         if (ui.sort === 'priority') return a.s.priority - b.s.priority || a.s.remaining - b.s.remaining;
+        if (ui.sort === 'newest') return state.clients.indexOf(a.c) - state.clients.indexOf(b.c);
         if (ui.sort === 'remaining_asc') return a.s.remaining - b.s.remaining;
         if (ui.sort === 'due_desc') return b.s.due - a.s.due;
         return a.c.name.localeCompare(b.c.name, 'ar');
@@ -4944,7 +4998,12 @@
     }
 
     function syncModalBodyState() {
-      document.body.classList.toggle('modal-open', document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0);
+      const hasOpen = document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0;
+      document.body.classList.toggle('modal-open', hasOpen);
+      if (!hasOpen && typeof pendingAutoUpdate !== 'undefined' && pendingAutoUpdate && typeof canAutoApplyUpdate === 'function' && canAutoApplyUpdate()) {
+        const p = pendingAutoUpdate; pendingAutoUpdate = null;
+        tryAutoApplyUpdate(p.verTag, p.mode);
+      }
     }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); syncModalBodyState(); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; syncModalBodyState(); }
@@ -5142,6 +5201,7 @@
             <button data-wa="${esc(c.id)}" type="button" class="btn btn-wa btn-sm">واتساب</button>
             <button data-quick-pay="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">تسجيل دفعة</button>
             <button data-toggle-freeze="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">${c.frozen ? 'فك التجميد' : 'تجميد مؤقت'}</button>
+            <button id="btnCopyClientStatement" type="button" class="btn btn-outline btn-sm">📋 نسخ كشف الحساب</button>
             ${hasPerm('clientsEdit') ? `<button data-edit-client="${esc(c.id)}" type="button" class="btn btn-outline btn-sm">تعديل البيانات</button>` : ''}
           </div>
           ${hasPerm('clientsDelete') ? `<div style="text-align:left;padding-top:8px;border-top:1px solid var(--border)">
@@ -5195,7 +5255,21 @@
         </div>
         <div class="modal-body">${body}</div>
       `;
-      if (ui.detailTab === 'card' && !unlocked) {
+      if (ui.detailTab === 'overview') {
+        document.getElementById('btnCopyClientStatement')?.addEventListener('click', () => {
+          const histLines = (c.history || []).slice(0, 5).map(h => `• ${formatArabicDate(h.date)}: ${h.type === 'attend' ? 'حضور' : (h.type === 'renew' ? 'تجديد' : 'غياب')}`).join('\n');
+          const txt = [
+            `📋 كشف حساب — ${state.settings.businessName || 'الإدارة'}`,
+            `الاسم: ${c.name}`,
+            `الباقة: ${c.program || 'باقة قياسية'}`,
+            `الرصيد المتبقي: ${getRemainingText(c, st)}`,
+            `الصلاحية حتى: ${formatArabicDate(c.expiry)}`,
+            `الإجمالي: ${fmtMoney(c.price)} | المدفوع: ${fmtMoney(c.paid)} | المتبقي: ${st.due > 0 ? fmtMoney(st.due) : 'خالص ✓'}`,
+            histLines ? `\nآخر الحركات:\n${histLines}` : ''
+          ].filter(Boolean).join('\n');
+          copyText(txt, 'تم نسخ كشف حساب العميل بنجاح ✓');
+        });
+      } else if (ui.detailTab === 'card' && !unlocked) {
         document.getElementById('btnUnlockFromCard')?.addEventListener('click', () => {
           closeModal('clientDetailModal');
           requirePro('كارت العميل الرقمي PNG');
@@ -6948,14 +7022,70 @@
       commitRecurringExpenses(chosen);
     });
 
-    // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK)
-    const APP_VERSION = '1.5.0';
-    const APP_BUILD = 7;
+    // v1.6.0 Smart Daily Pulse
+    function renderDailyPulse() {
+      const bar = document.getElementById('dailyPulseBar');
+      if (!bar) return;
+      const show = !!currentUser && state.clients.length > 0;
+      bar.classList.toggle('hidden', !show);
+      if (!show) return;
+      const today = todayStr(), monthPrefix = today.slice(0, 7), dow = new Date().getDay();
+      const dEl = document.getElementById('dailyPulseDate');
+      if (dEl) dEl.textContent = formatArabicDate(today);
+      const todayPays = (state.payments || []).filter(p => p.date === today);
+      const todayRev = todayPays.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const revEl = document.getElementById('pulseTodayRev');
+      if (revEl) revEl.textContent = `${fmtMoney(todayRev)} (${todayPays.length})`;
+      const monthRev = (state.payments || []).filter(p => (p.date || '').startsWith(monthPrefix)).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const monthExp = (state.expenses || []).filter(e => (e.date || '').startsWith(monthPrefix)).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const net = monthRev - monthExp;
+      const netEl = document.getElementById('pulseMonthNet');
+      if (netEl) {
+        netEl.textContent = fmtMoney(net);
+        netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--error)';
+      }
+      const sched = state.clients.filter(c => !c.frozen && (c.days || []).includes(dow) && getClientStatus(c).key !== 'expired');
+      const done = sched.filter(c => (c.history || []).some(h => h.date === today)).length;
+      const sesEl = document.getElementById('pulseTodaySessions');
+      if (sesEl) sesEl.textContent = `${done} / ${sched.length} مكتمل`;
+      let collapsed = false;
+      try { collapsed = localStorage.getItem('eledara_pulse_collapsed') === '1'; } catch {}
+      const body = document.getElementById('dailyPulseBody');
+      const tBtn = document.getElementById('btnToggleDailyPulse');
+      if (body) body.classList.toggle('hidden', collapsed);
+      if (tBtn) tBtn.textContent = collapsed ? '▸' : '▾';
+    }
+    document.getElementById('btnPulseGoToday')?.addEventListener('click', () => { ui.activeTab = 'today'; renderAll(); });
+    document.getElementById('btnPulseAddExpense')?.addEventListener('click', () => {
+      if (!hasPerm('expensesEdit')) return showToast('ليس لديك صلاحية إضافة مصروفات');
+      openExpenseModal(null);
+    });
+    document.getElementById('btnToggleDailyPulse')?.addEventListener('click', () => {
+      let c = false;
+      try { c = localStorage.getItem('eledara_pulse_collapsed') === '1'; localStorage.setItem('eledara_pulse_collapsed', c ? '0' : '1'); } catch {}
+      renderDailyPulse();
+    });
+
+    // Automatic Over-The-Air (OTA) Update Engine v2 — Zero-Click Seamless Auto-Update
+    const APP_VERSION = '1.6.0';
+    const APP_BUILD = 8;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
+    let pendingAutoUpdate = null;
+    let lastOtaCheckAt = 0;
     function setUpdateStatus(msg) {
       const el = document.getElementById('updateStatusText');
       if (el) el.textContent = msg;
+    }
+    function canAutoApplyUpdate() {
+      if (document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0) return false;
+      for (const id of ['forceChangeCredsModal', 'firstNicheModal', 'expiredUpgradeGate']) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) return false;
+      }
+      const ae = document.activeElement;
+      if (ae && ae.matches && ae.matches('input, textarea, select')) return false;
+      return true;
     }
     function showUpdateReadyBanner(version, notes, mode) {
       otaUpdateMode = mode;
@@ -6965,15 +7095,34 @@
       if (b) b.classList.remove('hidden');
       setUpdateStatus(`✨ جاهز للتحديث إلى الإصدار ${version || 'الأحدث'} — اضغط زر «تحديث الآن» بالأعلى.`);
     }
+    function tryAutoApplyUpdate(verTag, mode) {
+      otaUpdateMode = mode;
+      let already = '';
+      try { already = sessionStorage.getItem('eledara_ota_auto_applied') || ''; } catch {}
+      if (already === String(verTag)) {
+        showUpdateReadyBanner(verTag, '', mode);
+        return;
+      }
+      if (!canAutoApplyUpdate()) {
+        pendingAutoUpdate = { verTag, mode };
+        showUpdateReadyBanner(verTag, '', mode);
+        return;
+      }
+      try { sessionStorage.setItem('eledara_ota_auto_applied', String(verTag)); } catch {}
+      showToast(`✨ تم العثور على تحديث جديد (${verTag}) — جاري التحديث التلقائي الآن...`);
+      setTimeout(() => applyAppUpdate(), 900);
+    }
     window.__onNativeUpdateReady = (ver, notes) => {
-      showUpdateReadyBanner(ver, notes, 'android');
-      showToast(`✨ تم تحميل تحديث جديد (${ver}) تلقائياً — اضغط «تحديث الآن» بالأعلى`);
+      tryAutoApplyUpdate(ver || 'جديد', 'android');
     };
     window.__onNativeUpdateStatus = (msg) => {
       setUpdateStatus(msg);
       showToast(msg);
     };
     async function checkForAppUpdate(manual = false) {
+      const now = Date.now();
+      if (!manual && now - lastOtaCheckAt < 30000) return;
+      lastOtaCheckAt = now;
       // 1) Android APK native OTA bridge
       if (window.AndroidBridge && typeof window.AndroidBridge.checkForUpdate === 'function') {
         if (manual) setUpdateStatus('جاري التحقق من التحديثات...');
@@ -6985,13 +7134,11 @@
       if (isWinLocal) {
         try {
           if (manual) setUpdateStatus('جاري التحقق وتنزيل التحديثات...');
-          const ep = manual ? '/__eledara_check_update' : '/__eledara_update_status';
-          const r = await fetch(ep, { cache: 'no-store' });
+          const r = await fetch('/__eledara_check_update', { cache: 'no-store' });
           if (r.ok) {
             const st = await r.json();
             if (st.updateReady) {
-              showUpdateReadyBanner('v' + (st.readyVersion || ''), st.notes || '', 'windows');
-              if (manual) showToast(`✨ تم تحميل التحديث v${st.readyVersion} تلقائياً!`);
+              tryAutoApplyUpdate('v' + (st.readyVersion || ''), 'windows');
             } else if (manual) {
               const msg = st.error ? 'لا يوجد اتصال حالياً للتحقق من التحديثات' : `أنت تستخدم أحدث إصدار بالفعل (v${st.currentVersion || APP_VERSION}) ✓`;
               setUpdateStatus(msg);
@@ -7009,8 +7156,7 @@
         if (!r.ok) throw new Error('http');
         const remote = await r.json();
         if (Number(remote.build || 0) > APP_BUILD) {
-          showUpdateReadyBanner('v' + (remote.version || ''), remote.notes || '', 'web');
-          if (manual) showToast(`✨ يتوفر تحديث جديد v${remote.version} — اضغط «تحديث الآن»!`);
+          tryAutoApplyUpdate('v' + (remote.version || ''), 'web');
         } else if (manual) {
           const msg = `أنت تستخدم أحدث إصدار بالفعل (v${APP_VERSION}) ✓`;
           setUpdateStatus(msg);
@@ -7049,8 +7195,16 @@
     document.getElementById('btnCheckUpdateManual')?.addEventListener('click', () => checkForAppUpdate(true));
     document.getElementById('btnApplyUpdateNow')?.addEventListener('click', applyAppUpdate);
     window.addEventListener('online', () => setTimeout(() => checkForAppUpdate(false), 1200));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => checkForAppUpdate(false), 600); });
+    window.addEventListener('focus', () => setTimeout(() => checkForAppUpdate(false), 600));
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      let swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloading || !canAutoApplyUpdate()) return;
+        swReloading = true;
+        location.reload();
+      });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(reg => {
           reg.update().catch(() => {});
@@ -7059,8 +7213,8 @@
     }
 
     renderAll();
-    setTimeout(() => checkForAppUpdate(false), 2500);
-    setInterval(() => checkForAppUpdate(false), 30 * 60 * 1000);
+    setTimeout(() => checkForAppUpdate(false), 1500);
+    setInterval(() => checkForAppUpdate(false), 5 * 60 * 1000);
   })();
   </script>
 </body>
