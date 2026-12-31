@@ -1,9 +1,9 @@
 {
-  "version": "1.6.0",
-  "build": 8,
+  "version": "1.6.1",
+  "build": 9,
   "releasedAt": "2026-12-31",
-  "notes": "v1.6.0: Zero-Click Auto-Update v2 + Smart Daily Pulse, Newest Sort, Copy Client Statement",
-  "indexSha256": "e3bc87797babad68d7d05809c414d5fce189ea90915b66b23e760a16005e576c",
+  "notes": "v1.6.1: User-choice OTA update banner with Later button (no forced auto-reload)",
+  "indexSha256": "3c3ef6b6c097c7b059a466f8e15c408b231f15f28b743be7b3efa0162d6910d3",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",

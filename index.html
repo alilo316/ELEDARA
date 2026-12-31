@@ -1125,7 +1125,10 @@
           <span>✨</span>
           <span id="updateBannerText">يتوفر تحديث جديد جاهز للتطبيق (دون فقدان أي بيانات)</span>
         </div>
-        <button id="btnApplyUpdateNow" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0">🔄 تحديث الآن</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <button id="btnApplyUpdateNow" type="button" class="btn btn-primary btn-sm">🔄 تحديث الآن</button>
+          <button id="btnDismissUpdateBanner" type="button" class="btn btn-outline btn-sm" style="color:#ecfdf5;border-color:rgba(236,253,245,0.45)">لاحقاً</button>
+        </div>
       </div>
     </div>
   </header>
@@ -1733,7 +1736,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.0</strong> — يتم التحديث تلقائياً وبشكل فوري عند توفر أي نسخة جديدة دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.1</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -4998,12 +5001,7 @@
     }
 
     function syncModalBodyState() {
-      const hasOpen = document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0;
-      document.body.classList.toggle('modal-open', hasOpen);
-      if (!hasOpen && typeof pendingAutoUpdate !== 'undefined' && pendingAutoUpdate && typeof canAutoApplyUpdate === 'function' && canAutoApplyUpdate()) {
-        const p = pendingAutoUpdate; pendingAutoUpdate = null;
-        tryAutoApplyUpdate(p.verTag, p.mode);
-      }
+      document.body.classList.toggle('modal-open', document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0);
     }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); syncModalBodyState(); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'clientDetailModal') ui.detailClientId = null; syncModalBodyState(); }
@@ -7066,54 +7064,32 @@
       renderDailyPulse();
     });
 
-    // Automatic Over-The-Air (OTA) Update Engine v2 — Zero-Click Seamless Auto-Update
-    const APP_VERSION = '1.6.0';
-    const APP_BUILD = 8;
+    // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
+    const APP_VERSION = '1.6.1';
+    const APP_BUILD = 9;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
-    let pendingAutoUpdate = null;
+    let otaAvailableTag = '';
     let lastOtaCheckAt = 0;
     function setUpdateStatus(msg) {
       const el = document.getElementById('updateStatusText');
       if (el) el.textContent = msg;
     }
-    function canAutoApplyUpdate() {
-      if (document.querySelectorAll('.modal-backdrop:not(.hidden)').length > 0) return false;
-      for (const id of ['forceChangeCredsModal', 'firstNicheModal', 'expiredUpgradeGate']) {
-        const el = document.getElementById(id);
-        if (el && !el.classList.contains('hidden')) return false;
-      }
-      const ae = document.activeElement;
-      if (ae && ae.matches && ae.matches('input, textarea, select')) return false;
-      return true;
-    }
-    function showUpdateReadyBanner(version, notes, mode) {
+    function showUpdateReadyBanner(version, notes, mode, forceShow = false) {
       otaUpdateMode = mode;
+      otaAvailableTag = String(version || 'جديد');
+      let dismissed = '';
+      try { dismissed = sessionStorage.getItem('eledara_ota_dismissed') || ''; } catch {}
+      setUpdateStatus(`✨ يتوفر تحديث جديد (${otaAvailableTag}) — اضغط زر «تحديث الآن» بالأعلى عندما تكون جاهزاً.`);
+      if (!forceShow && dismissed === otaAvailableTag) return;
       const b = document.getElementById('updateBanner');
       const t = document.getElementById('updateBannerText');
-      if (t) t.textContent = `يتوفر تحديث جديد (${version || 'جديد'})${notes ? ' — ' + notes : ''} • اضغط تحديث الآن (بياناتك محفوظة بأمان)`;
+      if (t) t.textContent = `يتوفر تحديث جديد (${otaAvailableTag})${notes ? ' — ' + notes : ''} • اضغط تحديث الآن (أو لاحقاً للبقاء على نسختك)`;
       if (b) b.classList.remove('hidden');
-      setUpdateStatus(`✨ جاهز للتحديث إلى الإصدار ${version || 'الأحدث'} — اضغط زر «تحديث الآن» بالأعلى.`);
-    }
-    function tryAutoApplyUpdate(verTag, mode) {
-      otaUpdateMode = mode;
-      let already = '';
-      try { already = sessionStorage.getItem('eledara_ota_auto_applied') || ''; } catch {}
-      if (already === String(verTag)) {
-        showUpdateReadyBanner(verTag, '', mode);
-        return;
-      }
-      if (!canAutoApplyUpdate()) {
-        pendingAutoUpdate = { verTag, mode };
-        showUpdateReadyBanner(verTag, '', mode);
-        return;
-      }
-      try { sessionStorage.setItem('eledara_ota_auto_applied', String(verTag)); } catch {}
-      showToast(`✨ تم العثور على تحديث جديد (${verTag}) — جاري التحديث التلقائي الآن...`);
-      setTimeout(() => applyAppUpdate(), 900);
     }
     window.__onNativeUpdateReady = (ver, notes) => {
-      tryAutoApplyUpdate(ver || 'جديد', 'android');
+      showUpdateReadyBanner(ver || 'جديد', notes, 'android');
+      showToast(`✨ يتوفر تحديث جديد (${ver || 'جديد'}) — اضغط «تحديث الآن» بالأعلى لو حابب تحدث`);
     };
     window.__onNativeUpdateStatus = (msg) => {
       setUpdateStatus(msg);
@@ -7138,7 +7114,8 @@
           if (r.ok) {
             const st = await r.json();
             if (st.updateReady) {
-              tryAutoApplyUpdate('v' + (st.readyVersion || ''), 'windows');
+              showUpdateReadyBanner('v' + (st.readyVersion || ''), st.notes || '', 'windows', manual);
+              if (manual) showToast(`✨ يتوفر التحديث v${st.readyVersion} — اضغط «تحديث الآن» بالأعلى لو حابب تحدث`);
             } else if (manual) {
               const msg = st.error ? 'لا يوجد اتصال حالياً للتحقق من التحديثات' : `أنت تستخدم أحدث إصدار بالفعل (v${st.currentVersion || APP_VERSION}) ✓`;
               setUpdateStatus(msg);
@@ -7156,7 +7133,8 @@
         if (!r.ok) throw new Error('http');
         const remote = await r.json();
         if (Number(remote.build || 0) > APP_BUILD) {
-          tryAutoApplyUpdate('v' + (remote.version || ''), 'web');
+          showUpdateReadyBanner('v' + (remote.version || ''), remote.notes || '', 'web', manual);
+          if (manual) showToast(`✨ يتوفر تحديث جديد v${remote.version} — اضغط «تحديث الآن» بالأعلى لو حابب تحدث`);
         } else if (manual) {
           const msg = `أنت تستخدم أحدث إصدار بالفعل (v${APP_VERSION}) ✓`;
           setUpdateStatus(msg);
@@ -7194,17 +7172,15 @@
     }
     document.getElementById('btnCheckUpdateManual')?.addEventListener('click', () => checkForAppUpdate(true));
     document.getElementById('btnApplyUpdateNow')?.addEventListener('click', applyAppUpdate);
+    document.getElementById('btnDismissUpdateBanner')?.addEventListener('click', () => {
+      document.getElementById('updateBanner')?.classList.add('hidden');
+      try { if (otaAvailableTag) sessionStorage.setItem('eledara_ota_dismissed', otaAvailableTag); } catch {}
+    });
     window.addEventListener('online', () => setTimeout(() => checkForAppUpdate(false), 1200));
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => checkForAppUpdate(false), 600); });
     window.addEventListener('focus', () => setTimeout(() => checkForAppUpdate(false), 600));
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      let swReloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swReloading || !canAutoApplyUpdate()) return;
-        swReloading = true;
-        location.reload();
-      });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(reg => {
           reg.update().catch(() => {});
