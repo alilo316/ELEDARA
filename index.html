@@ -1082,6 +1082,7 @@
           </button>
           <span id="headerUserPill" class="user-pill hidden"></span>
           <button id="btnLogout" type="button" class="icon-btn hidden" title="تسجيل الخروج" aria-label="تسجيل الخروج" style="width:auto;padding:0 10px;font-size:12px;font-weight:800">خروج</button>
+          <button id="btnOpenSuggestions" type="button" class="icon-btn" title="إرسال اقتراح أو ملاحظة صوتية" aria-label="الاقتراحات" style="width:auto;padding:0 10px;font-size:12px;font-weight:800;gap:4px">💡 <span class="hide-xs">اقتراحات</span></button>
           <button id="themeToggleBtn" type="button" class="icon-btn" title="تبديل المظهر الفاتح / الداكن" aria-label="تبديل المظهر">🌙</button>
           <button id="btnAddClientTop" type="button" class="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
@@ -1738,10 +1739,17 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.6.3</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.7.0</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
+        <button id="btnOpenSuggestionsSettings" type="button" class="setting-tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
+          <div>
+            <strong style="font-size:13.5px;color:var(--primary)">💡 الاقتراحات والتطوير (كتابة أو تسجيل صوتي)</strong>
+            <div class="section-desc" style="font-size:11.5px">ابعت فكرتك أو سجلها بصوتك مباشرة لبريد المطوّر <span dir="ltr">melosha07@gmail.com</span></div>
+          </div>
+          <span class="btn btn-outline btn-sm">فتح ↗</span>
+        </button>
         <div class="badge-primary" style="padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.7">
           <strong>ملاحظة أمان مهمة:</strong> احتفظ بملف <strong>LOSHABACK.json</strong> أسبوعياً. في حال استعادته على جهاز آخر سيتم تحميل البيانات بأمان لكن سيُطلب كود تفعيل جديد مخصص لذلك الجهاز.
         </div>
@@ -2566,6 +2574,61 @@
         <div class="modal-foot">
           <button data-close-modal="recurringExpModal" type="button" class="btn btn-outline">إلغاء</button>
           <button id="btnRecConfirmSelected" type="button" class="btn btn-primary">✅ تسجيل المحدد الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUGGESTIONS & VOICE FEEDBACK MODAL -->
+  <div id="suggestionsModal" class="modal-backdrop hidden no-print" style="z-index:116">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3>💡 إرسال اقتراح أو ملاحظة للمطوّر</h3>
+        <button data-close-modal="suggestionsModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <div class="modal-body" style="gap:12px">
+        <p class="section-desc" style="margin:0;font-size:12.5px">
+          اكتب اقتراحك أو سجّله بصوتك وهيتم تجهيزه للإرسال مباشرة إلى <strong dir="ltr" style="color:var(--primary)">melosha07@gmail.com</strong>.
+        </p>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="sugType">نوع الرسالة</label>
+            <select id="sugType" class="select field-alt">
+              <option value="💡 فكرة وميزة جديدة">💡 فكرة وميزة جديدة</option>
+              <option value="✨ تحسين في الاستخدام">✨ تحسين في الاستخدام</option>
+              <option value="🐛 إبلاغ عن مشكلة">🐛 إبلاغ عن مشكلة</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="sugSender">اسمك / رقمك (اختياري)</label>
+            <input id="sugSender" type="text" class="field field-alt" placeholder="مثال: سنتر النور - 010..." />
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="sugText">اكتب اقتراحك هنا</label>
+          <textarea id="sugText" rows="3" class="textarea field-alt" placeholder="اكتب الفكرة أو الملاحظة اللي حابب تضيفها في البرنامج..."></textarea>
+        </div>
+
+        <div class="progress-box stack" style="gap:8px;border-color:var(--gold-border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:13px">🎙️ أو سجل اقتراحك بالصوت</strong>
+            <span id="sugRecTimer" class="badge badge-muted tabular" dir="ltr">00:00</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button id="btnSugRecord" type="button" class="btn btn-outline btn-sm" style="border-color:var(--primary);color:var(--primary)">🎙️ ابدأ التسجيل الصوتي</button>
+            <button id="btnSugClearAudio" type="button" class="btn btn-danger-soft btn-sm hidden">🗑️ مسح الصوت</button>
+            <button id="btnSugDownloadAudio" type="button" class="btn btn-outline btn-sm hidden">⬇️ حفظ الملف الصوتي</button>
+          </div>
+          <audio id="sugAudioPreview" controls class="hidden" style="width:100%;height:38px"></audio>
+          <div id="sugRecStatus" class="section-desc" style="font-size:11.5px;margin:0">
+            عند وجود تسجيل صوتي، يتم تنزيل الملف الصوتي تلقائياً مع فتح رسالة Gmail لتقوم بإرفاقه بضغطة واحدة.
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button data-close-modal="suggestionsModal" type="button" class="btn btn-outline">إغلاق</button>
+          <button id="btnSugSendGmailWeb" type="button" class="btn btn-outline">🌐 فتح Gmail</button>
+          <button id="btnSugSendMail" type="button" class="btn btn-primary">📧 إرسال إلى Gmail</button>
         </div>
       </div>
     </div>
@@ -7082,9 +7145,167 @@
       renderDailyPulse();
     });
 
+    // v1.7.0 Suggestions & Voice Feedback Engine (mailto + Gmail Web + MediaRecorder)
+    const SUGGESTION_EMAIL = 'melosha07@gmail.com';
+    let sugRecorder = null, sugStream = null, sugChunks = [], sugAudioBlob = null, sugAudioUrl = '', sugTimerInt = null, sugRecSec = 0, sugSpeechRec = null;
+    function resetSugAudio() {
+      if (sugTimerInt) { clearInterval(sugTimerInt); sugTimerInt = null; }
+      sugRecSec = 0;
+      const tm = document.getElementById('sugRecTimer');
+      if (tm) tm.textContent = '00:00';
+      if (sugAudioUrl) { try { URL.revokeObjectURL(sugAudioUrl); } catch {} sugAudioUrl = ''; }
+      sugAudioBlob = null;
+      const aud = document.getElementById('sugAudioPreview');
+      if (aud) { aud.pause(); aud.removeAttribute('src'); aud.classList.add('hidden'); }
+      document.getElementById('btnSugClearAudio')?.classList.add('hidden');
+      document.getElementById('btnSugDownloadAudio')?.classList.add('hidden');
+    }
+    function stopSugRecording() {
+      if (sugTimerInt) { clearInterval(sugTimerInt); sugTimerInt = null; }
+      if (sugSpeechRec) { try { sugSpeechRec.stop(); } catch {} sugSpeechRec = null; }
+      if (sugRecorder && sugRecorder.state !== 'inactive') { try { sugRecorder.stop(); } catch {} }
+      if (sugStream) { try { sugStream.getTracks().forEach(t => t.stop()); } catch {} sugStream = null; }
+      const btn = document.getElementById('btnSugRecord');
+      if (btn) { btn.textContent = '🎙️ ابدأ التسجيل الصوتي'; btn.classList.remove('btn-danger-soft'); }
+    }
+    function openSuggestionsModal() {
+      const sEl = document.getElementById('sugSender');
+      if (sEl && !sEl.value.trim()) {
+        const parts = [state.settings?.businessName, state.settings?.supportPhone].filter(Boolean);
+        sEl.value = parts.join(' - ');
+      }
+      openModal('suggestionsModal');
+    }
+    document.getElementById('btnOpenSuggestions')?.addEventListener('click', openSuggestionsModal);
+    document.getElementById('btnOpenSuggestionsSettings')?.addEventListener('click', openSuggestionsModal);
+    document.getElementById('btnSugClearAudio')?.addEventListener('click', () => { resetSugAudio(); showToast('تم مسح التسجيل الصوتي'); });
+    function downloadSugAudioFile() {
+      if (!sugAudioBlob) return false;
+      const ext = (sugAudioBlob.type || '').includes('mp4') ? 'm4a' : ((sugAudioBlob.type || '').includes('ogg') ? 'ogg' : 'webm');
+      const fname = `eledara-suggestion-${todayStr()}.${ext}`;
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+        const r = new FileReader();
+        r.onload = () => window.AndroidBridge.saveFile(fname, sugAudioBlob.type || 'audio/webm', String(r.result || '').split(',')[1] || '');
+        r.readAsDataURL(sugAudioBlob);
+        return true;
+      }
+      const a = document.createElement('a');
+      a.href = sugAudioUrl || URL.createObjectURL(sugAudioBlob);
+      a.download = fname;
+      a.click();
+      return true;
+    }
+    document.getElementById('btnSugDownloadAudio')?.addEventListener('click', () => {
+      if (downloadSugAudioFile()) showToast('تم حفظ التسجيل الصوتي في التنزيلات ✓');
+    });
+    document.getElementById('btnSugRecord')?.addEventListener('click', async () => {
+      if (sugRecorder && sugRecorder.state === 'recording') {
+        stopSugRecording();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('التسجيل الصوتي غير مدعوم في هذا المتصفح — يمكنك كتابة اقتراحك');
+        return;
+      }
+      try {
+        resetSugAudio();
+        sugStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        sugRecorder = mime ? new MediaRecorder(sugStream, { mimeType: mime }) : new MediaRecorder(sugStream);
+        sugChunks = [];
+        sugRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) sugChunks.push(e.data); };
+        sugRecorder.onstop = () => {
+          if (!sugChunks.length) return;
+          sugAudioBlob = new Blob(sugChunks, { type: sugRecorder.mimeType || 'audio/webm' });
+          sugAudioUrl = URL.createObjectURL(sugAudioBlob);
+          const aud = document.getElementById('sugAudioPreview');
+          if (aud) { aud.src = sugAudioUrl; aud.classList.remove('hidden'); }
+          document.getElementById('btnSugClearAudio')?.classList.remove('hidden');
+          document.getElementById('btnSugDownloadAudio')?.classList.remove('hidden');
+          showToast('🎙️ تم تسجيل الصوت بنجاح — يمكنك سماعه أو إرساله الآن');
+        };
+        sugRecorder.start();
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            sugSpeechRec = new SR();
+            sugSpeechRec.lang = 'ar-EG';
+            sugSpeechRec.continuous = true;
+            sugSpeechRec.interimResults = false;
+            sugSpeechRec.onresult = ev => {
+              let add = '';
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                if (ev.results[i].isFinal) add += ev.results[i][0].transcript + ' ';
+              }
+              const tx = document.getElementById('sugText');
+              if (tx && add.trim()) tx.value = (tx.value ? tx.value.trim() + ' ' : '') + add.trim();
+            };
+            sugSpeechRec.onerror = () => {};
+            sugSpeechRec.start();
+          } catch {}
+        }
+        const btn = document.getElementById('btnSugRecord');
+        if (btn) { btn.textContent = '⏹️ إيقاف التسجيل'; btn.classList.add('btn-danger-soft'); }
+        sugRecSec = 0;
+        sugTimerInt = setInterval(() => {
+          sugRecSec++;
+          const m = String(Math.floor(sugRecSec / 60)).padStart(2, '0');
+          const s = String(sugRecSec % 60).padStart(2, '0');
+          const tm = document.getElementById('sugRecTimer');
+          if (tm) tm.textContent = `${m}:${s}`;
+          if (sugRecSec >= 180) stopSugRecording();
+        }, 1000);
+      } catch {
+        stopSugRecording();
+        showToast('لم يتم السماح بالمايكروفون — تأكد من إعطاء صلاحية الصوت');
+      }
+    });
+    function buildSuggestionPayload() {
+      if (sugRecorder && sugRecorder.state === 'recording') stopSugRecording();
+      const type = document.getElementById('sugType')?.value || '💡 اقتراح';
+      const sender = document.getElementById('sugSender')?.value.trim() || state.settings?.businessName || 'عميل الإدارة';
+      const txt = document.getElementById('sugText')?.value.trim() || '';
+      if (!txt && !sugAudioBlob) {
+        showToast('اكتب اقتراحك أو سجل رسالة صوتية أولاً');
+        return null;
+      }
+      const ni = nicheInfo();
+      const subject = `[الإدارة v${APP_VERSION}] ${type} — ${sender}`;
+      const body = [
+        `المرسل: ${sender}`,
+        `النشاط: ${ni.label}`,
+        `الإصدار: v${APP_VERSION} (Build ${APP_BUILD})`,
+        `التاريخ: ${todayStr()}`,
+        '-----------------------------',
+        txt || '(رسالة صوتية مرفقة)',
+        sugAudioBlob ? '\n📎 ملاحظة: مرفق ملف التسجيل الصوتي للاقتراح (تم تنزيله على الجهاز لإرفاقه).' : ''
+      ].filter(Boolean).join('\n');
+      return { subject, body };
+    }
+    function sendSuggestion(useWebGmail) {
+      const payload = buildSuggestionPayload();
+      if (!payload) return;
+      if (sugAudioBlob) {
+        downloadSugAudioFile();
+        showToast('📎 تم تنزيل التسجيل الصوتي — أرفقه في رسالة Gmail واضغط إرسال!');
+      } else {
+        showToast('📧 جاري فتح رسالة البريد إلى melosha07@gmail.com...');
+      }
+      const su = encodeURIComponent(payload.subject);
+      const bo = encodeURIComponent(payload.body);
+      if (useWebGmail) {
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${SUGGESTION_EMAIL}&su=${su}&body=${bo}`, '_blank', 'noopener');
+      } else {
+        window.location.href = `mailto:${SUGGESTION_EMAIL}?subject=${su}&body=${bo}`;
+      }
+      logActivity?.('settings', `إعداد رسالة اقتراح إلى المطور (${document.getElementById('sugType')?.value || 'اقتراح'})`);
+    }
+    document.getElementById('btnSugSendMail')?.addEventListener('click', () => sendSuggestion(false));
+    document.getElementById('btnSugSendGmailWeb')?.addEventListener('click', () => sendSuggestion(true));
+
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.6.3';
-    const APP_BUILD = 11;
+    const APP_VERSION = '1.7.0';
+    const APP_BUILD = 12;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';
