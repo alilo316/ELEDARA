@@ -660,6 +660,30 @@
     .pulse-chip-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
     .pulse-chip-val { font-size: 14.5px; font-weight: 800; }
 
+    /* v1.8.0 Global Ad Bar */
+    .global-ad-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; margin-bottom: 8px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(232, 193, 74, 0.14), rgba(56, 189, 248, 0.10));
+      border: 1px solid var(--gold-border);
+      font-size: 12px; line-height: 1.45;
+    }
+    html[data-theme="light"] .global-ad-bar {
+      background: linear-gradient(90deg, #fef9c3, #e0f2fe); border-color: #eab308;
+    }
+    .global-ad-link {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px;
+      cursor: pointer; text-align: right; background: none; border: none; padding: 0;
+      color: var(--text); font-weight: 700;
+    }
+    .global-ad-text {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
+    }
+    @media (max-width: 639px) {
+      .global-ad-bar { padding: 6px 8px; gap: 6px; font-size: 11.5px; }
+      .global-ad-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    }
+
     /* v1.4.0 Speed & Ease-of-Use UX Styles */
     .search-clear-btn {
       position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
@@ -1088,6 +1112,17 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
             <span id="btnAddClientLabel">إضافة عميل</span>
           </button>
+        </div>
+      </div>
+
+      <div id="globalAdBar" class="global-ad-bar no-print">
+        <button id="globalAdLink" type="button" class="global-ad-link" title="اضغط للتفاصيل">
+          <span id="globalAdBadge" class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلان</span>
+          <span id="globalAdText" class="global-ad-text">مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!</span>
+        </button>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+          <button id="btnGlobalAdNext" type="button" class="icon-btn hidden" style="width:24px;height:24px;font-size:11px" title="الإعلان التالي">‹</button>
+          <button id="btnOpenAdSubmit" type="button" class="btn btn-primary btn-sm" style="min-height:28px;padding:4px 9px;font-size:11px">📢 أعلن هنا (100 ج.م)</button>
         </div>
       </div>
 
@@ -1739,7 +1774,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.7.0</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.0</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -2631,6 +2666,54 @@
           <button id="btnSugSendMail" type="button" class="btn btn-primary">📧 إرسال إلى Gmail</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL AD BOOKING MODAL (100 EGP) -->
+  <div id="adSubmitModal" class="modal-backdrop hidden no-print" style="z-index:116">
+    <div class="modal-box modal-md">
+      <div class="modal-head">
+        <h3>📢 ضع إعلانك في الشريط العام (100 ج.م)</h3>
+        <button data-close-modal="adSubmitModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
+      </div>
+      <form id="adSubmitForm" class="modal-body" style="gap:12px">
+        <div class="badge-primary" style="padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.65">
+          اعرض إعلانك في الشريط العلوي ليظهر تلقائياً أمام <strong>جميع مستخدمي برنامج الإدارة</strong> (كمبيوتر، أندرويد، آيفون، ويب) مقابل <strong>100 جنيه فقط</strong>.
+        </div>
+        <div>
+          <label class="lbl" for="adSubText">نص الإعلان (حتى 120 حرف) *</label>
+          <input id="adSubText" type="text" maxlength="120" required class="field field-alt" placeholder="مثال: خصم 20% على كورسات البرمجة — للتفاصيل اضغط هنا" />
+          <div class="section-desc" style="font-size:11px;text-align:left"><span id="adSubCharCount">0</span> / 120</div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="lbl" for="adSubName">اسم المعلن / النشاط *</label>
+            <input id="adSubName" type="text" required class="field field-alt" placeholder="مثال: أكاديمية النور" />
+          </div>
+          <div>
+            <label class="lbl" for="adSubContact">رقم الواتساب أو رابط الإعلان *</label>
+            <input id="adSubContact" type="text" required dir="ltr" class="field field-alt" placeholder="01012345678 أو https://..." />
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="adSubPaymentRef">بيانات التحويل (100 ج.م — فودافون كاش / إنستاباي)</label>
+          <input id="adSubPaymentRef" type="text" class="field field-alt" placeholder="اكتب رقم المحول منه أو مرجع التحويل لتسريع التفعيل" />
+        </div>
+        <div class="progress-box stack" style="gap:6px">
+          <span class="kpi-label">👁️ معاينة شكل الإعلان في الشريط</span>
+          <div class="global-ad-bar" style="margin:0">
+            <div class="global-ad-link" style="pointer-events:none">
+              <span class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلان</span>
+              <span id="adSubPreviewText" class="global-ad-text">سيظهر نص إعلانك هنا أمام جميع المستخدمين...</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button data-close-modal="adSubmitModal" type="button" class="btn btn-outline">إغلاق</button>
+          <button id="btnAdSendGmailWeb" type="button" class="btn btn-outline">🌐 فتح Gmail</button>
+          <button type="submit" class="btn btn-primary">📧 إرسال طلب الإعلان (100 ج.م)</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -7303,9 +7386,132 @@
     document.getElementById('btnSugSendMail')?.addEventListener('click', () => sendSuggestion(false));
     document.getElementById('btnSugSendGmailWeb')?.addEventListener('click', () => sendSuggestion(true));
 
+    // v1.8.0 Global Ad Ticker (fetches central ads.json so approved ads appear for ALL users) & 100 EGP Booking
+    const ADS_FEED_URL = 'https://alilo316.github.io/ELEDARA/ads.json';
+    const ADS_CACHE_KEY = 'eledara_global_ads_v1';
+    const DEFAULT_GLOBAL_ADS = [{
+      id: 'promo-100',
+      badge: 'إعلان',
+      title: 'مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!',
+      link: ''
+    }];
+    let globalAds = [...DEFAULT_GLOBAL_ADS];
+    let globalAdIdx = 0;
+    let globalAdTimer = null;
+
+    function loadCachedAds() {
+      try {
+        const raw = localStorage.getItem(ADS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) globalAds = parsed;
+        }
+      } catch {}
+    }
+    function renderGlobalAdBar() {
+      const bar = document.getElementById('globalAdBar');
+      if (!bar) return;
+      if (!globalAds.length) globalAds = [...DEFAULT_GLOBAL_ADS];
+      if (globalAdIdx >= globalAds.length) globalAdIdx = 0;
+      const ad = globalAds[globalAdIdx] || DEFAULT_GLOBAL_ADS[0];
+      const badgeEl = document.getElementById('globalAdBadge');
+      const txtEl = document.getElementById('globalAdText');
+      const nextBtn = document.getElementById('btnGlobalAdNext');
+      if (badgeEl) badgeEl.textContent = `📢 ${ad.badge || 'إعلان'}`;
+      if (txtEl) txtEl.textContent = ad.title || '';
+      if (nextBtn) nextBtn.classList.toggle('hidden', globalAds.length <= 1);
+    }
+    async function refreshGlobalAds() {
+      if (location.protocol === 'file:') return;
+      try {
+        const r = await fetch(`${ADS_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && Array.isArray(data.ads) && data.ads.length) {
+          globalAds = data.ads.filter(a => a && a.title);
+          if (!globalAds.length) globalAds = [...DEFAULT_GLOBAL_ADS];
+          try { localStorage.setItem(ADS_CACHE_KEY, JSON.stringify(globalAds)); } catch {}
+          renderGlobalAdBar();
+        }
+      } catch {}
+    }
+    function openAdSubmitModal() {
+      const nEl = document.getElementById('adSubName');
+      const cEl = document.getElementById('adSubContact');
+      if (nEl && !nEl.value.trim() && state.settings?.businessName) nEl.value = state.settings.businessName;
+      if (cEl && !cEl.value.trim() && state.settings?.supportPhone) cEl.value = state.settings.supportPhone;
+      openModal('adSubmitModal');
+    }
+    document.getElementById('btnOpenAdSubmit')?.addEventListener('click', openAdSubmitModal);
+    document.getElementById('btnGlobalAdNext')?.addEventListener('click', () => {
+      if (globalAds.length > 1) { globalAdIdx = (globalAdIdx + 1) % globalAds.length; renderGlobalAdBar(); }
+    });
+    document.getElementById('globalAdLink')?.addEventListener('click', () => {
+      const ad = globalAds[globalAdIdx];
+      if (!ad || !ad.link) return openAdSubmitModal();
+      const lk = String(ad.link).trim();
+      if (/^https?:\/\//i.test(lk)) { window.open(lk, '_blank', 'noopener'); return; }
+      const wa = formatWaPhone(lk);
+      if (wa) { window.open(`https://wa.me/${wa}`, '_blank', 'noopener'); return; }
+      openAdSubmitModal();
+    });
+    document.getElementById('adSubText')?.addEventListener('input', e => {
+      const v = e.target.value || '';
+      const cnt = document.getElementById('adSubCharCount');
+      const prev = document.getElementById('adSubPreviewText');
+      if (cnt) cnt.textContent = String(v.length);
+      if (prev) prev.textContent = v.trim() || 'سيظهر نص إعلانك هنا أمام جميع المستخدمين...';
+    });
+    function buildAdBookingPayload() {
+      const adTxt = document.getElementById('adSubText')?.value.trim() || '';
+      const name = document.getElementById('adSubName')?.value.trim() || '';
+      const contact = document.getElementById('adSubContact')?.value.trim() || '';
+      const payRef = document.getElementById('adSubPaymentRef')?.value.trim() || 'لم يُذكر بعد';
+      if (!adTxt || !name || !contact) {
+        showToast('أكمل نص الإعلان واسم المعلن ووسيلة التواصل أولاً');
+        return null;
+      }
+      const subject = `[طلب إعلان 100 ج.م — الإدارة] ${name}`;
+      const body = [
+        'طلب نشر إعلان في الشريط العام (100 جنيه مصري):',
+        `اسم المعلن / النشاط: ${name}`,
+        `رقم التواصل / الرابط: ${contact}`,
+        `نص الإعلان المطلوب: ${adTxt}`,
+        `بيانات التحويل / الدفع: ${payRef}`,
+        `التاريخ: ${todayStr()}`,
+        '-----------------------------',
+        'كود الإعلان الجاهز للإضافة في ads.json:',
+        JSON.stringify({ id: `ad-${Date.now()}`, badge: 'إعلان', title: adTxt, link: contact }, null, 2)
+      ].join('\n');
+      return { subject, body };
+    }
+    function submitAdBooking(useWebGmail) {
+      const payload = buildAdBookingPayload();
+      if (!payload) return;
+      const su = encodeURIComponent(payload.subject);
+      const bo = encodeURIComponent(payload.body);
+      showToast('📧 جاري فتح رسالة طلب الإعلان إلى melosha07@gmail.com...');
+      if (useWebGmail) {
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${SUGGESTION_EMAIL}&su=${su}&body=${bo}`, '_blank', 'noopener');
+      } else {
+        window.location.href = `mailto:${SUGGESTION_EMAIL}?subject=${su}&body=${bo}`;
+      }
+      logActivity?.('settings', 'إعداد طلب إعلان في الشريط العام (100 ج.م)');
+    }
+    document.getElementById('adSubmitForm')?.addEventListener('submit', e => { e.preventDefault(); submitAdBooking(false); });
+    document.getElementById('btnAdSendGmailWeb')?.addEventListener('click', () => submitAdBooking(true));
+
+    loadCachedAds();
+    renderGlobalAdBar();
+    setTimeout(refreshGlobalAds, 1800);
+    setInterval(refreshGlobalAds, 15 * 60 * 1000);
+    globalAdTimer = setInterval(() => {
+      if (globalAds.length > 1) { globalAdIdx = (globalAdIdx + 1) % globalAds.length; renderGlobalAdBar(); }
+    }, 6500);
+
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.7.0';
-    const APP_BUILD = 12;
+    const APP_VERSION = '1.8.0';
+    const APP_BUILD = 13;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';

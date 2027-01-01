@@ -1,9 +1,9 @@
 {
-  "version": "1.7.0",
-  "build": 12,
+  "version": "1.8.0",
+  "build": 13,
   "releasedAt": "2027-01-01",
-  "notes": "v1.7.0: Suggestions & Voice Feedback modal (melosha07@gmail.com) + Android audio permission",
-  "indexSha256": "12f347d69e8445f4e1097d20489527499cdfb0ab1a252719f8a41f384660e8f7",
+  "notes": "v1.8.0: Global Ad Ticker Bar under header date + 100 EGP ad booking modal + ads.json feed",
+  "indexSha256": "bc7ef430add9b7efc1a12fab7eecb93a843d79db2ab3f5698bb0f447255bdb9e",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
