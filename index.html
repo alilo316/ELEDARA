@@ -103,8 +103,11 @@
       color: var(--text);
       font-size: 14px;
       line-height: 1.55;
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
       min-height: 100dvh;
+      width: 100%;
       overflow-x: clip;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-tap-highlight-color: transparent;
@@ -121,8 +124,9 @@
     .min-w-0 { min-width: 0; }
 
     /* Container & Header */
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 14px; }
-    @media (min-width: 640px) { .container { padding: 0 24px; } }
+    .container { width: 100%; max-width: 100%; margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 640px) { .container { padding: 0 22px; } }
+    main.container { flex: 1 1 auto; }
 
     .app-header {
       position: sticky; top: 0; z-index: 30;
@@ -1786,7 +1790,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.2</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.3</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -7619,8 +7623,8 @@
     setInterval(refreshGlobalAds, 15 * 60 * 1000);
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.8.2';
-    const APP_BUILD = 15;
+    const APP_VERSION = '1.8.3';
+    const APP_BUILD = 16;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';

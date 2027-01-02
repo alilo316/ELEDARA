@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eledara-pwa-v23';
+const CACHE_NAME = 'eledara-pwa-v24';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-192.png',

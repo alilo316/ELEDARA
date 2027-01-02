@@ -1,9 +1,9 @@
 {
-  "version": "1.8.2",
-  "build": 15,
+  "version": "1.8.3",
+  "build": 16,
   "releasedAt": "2027-01-02",
-  "notes": "v1.8.2: Full-width left-to-right marquee with flower separators & promo always last",
-  "indexSha256": "a387adc9ba2c53020aaddb0b4eb4f3cbdc587f6c17242cf3448f698d226afd6b",
+  "notes": "v1.8.3: Full-screen exact-fit layout on all devices + maximized Windows EXE launch",
+  "indexSha256": "4bbb1e9bf5f710d13aca2cf7bf29ab424630c4dab59e91df01e7ae979082504d",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
