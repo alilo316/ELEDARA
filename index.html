@@ -674,14 +674,24 @@
     .global-ad-link {
       flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px;
       cursor: pointer; text-align: right; background: none; border: none; padding: 0;
-      color: var(--text); font-weight: 700;
+      color: var(--text); font-weight: 700; overflow: hidden;
+    }
+    .global-ad-marquee-wrap {
+      flex: 1; min-width: 0; overflow: hidden; position: relative;
     }
     .global-ad-text {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
+      display: inline-block; white-space: nowrap; will-change: transform;
+      animation: adMarqueeScroll 16s linear infinite;
+    }
+    .global-ad-bar:hover .global-ad-text,
+    .global-ad-bar:active .global-ad-text { animation-play-state: paused; }
+    @keyframes adMarqueeScroll {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
     }
     @media (max-width: 639px) {
       .global-ad-bar { padding: 6px 8px; gap: 6px; font-size: 11.5px; }
-      .global-ad-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .global-ad-text { animation-duration: 13s; }
     }
 
     /* v1.4.0 Speed & Ease-of-Use UX Styles */
@@ -1118,7 +1128,7 @@
       <div id="globalAdBar" class="global-ad-bar no-print">
         <button id="globalAdLink" type="button" class="global-ad-link" title="اضغط للتفاصيل">
           <span id="globalAdBadge" class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلان</span>
-          <span id="globalAdText" class="global-ad-text">مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!</span>
+          <span class="global-ad-marquee-wrap"><span id="globalAdText" class="global-ad-text">مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!</span></span>
         </button>
         <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
           <button id="btnGlobalAdNext" type="button" class="icon-btn hidden" style="width:24px;height:24px;font-size:11px" title="الإعلان التالي">‹</button>
@@ -1774,7 +1784,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.0</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.1</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -2456,6 +2466,15 @@
           <div id="ownerNichePinErr" class="badge badge-error hidden" style="justify-content:center;padding:6px;border-radius:8px">كود المالك غير صحيح — نفس كود الفتح السري مطلوب لتغيير النشاط</div>
         </div>
 
+        <!-- Owner Ad Approval / Rejection Manager -->
+        <div class="progress-box stack" style="gap:8px;border-color:var(--gold-border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong style="font-size:13px">📢 طلبات الإعلانات (موافقة / رفض)</strong>
+            <button id="btnOwnerCopyAdsJson" type="button" class="btn btn-outline btn-sm">📋 نسخ ads.json</button>
+          </div>
+          <div id="ownerAdRequestsBox" class="stack" style="gap:7px;max-height:220px;overflow-y:auto"></div>
+        </div>
+
         <!-- Phone DB Switcher & Delete -->
         <div class="progress-box stack" style="gap:9px">
           <strong style="font-size:13px">إدارة قاعدة بيانات رقم الهاتف</strong>
@@ -2669,51 +2688,58 @@
     </div>
   </div>
 
-  <!-- GLOBAL AD BOOKING MODAL (100 EGP) -->
+  <!-- GLOBAL AD BOOKING MODAL (100 EGP IN-APP VODAFONE CASH) -->
   <div id="adSubmitModal" class="modal-backdrop hidden no-print" style="z-index:116">
     <div class="modal-box modal-md">
       <div class="modal-head">
-        <h3>📢 ضع إعلانك في الشريط العام (100 ج.م)</h3>
+        <h3>📢 ضع إعلانك في الشريط المتحرك (100 ج.م)</h3>
         <button data-close-modal="adSubmitModal" type="button" class="icon-btn" style="width:32px;height:32px">✕</button>
       </div>
-      <form id="adSubmitForm" class="modal-body" style="gap:12px">
-        <div class="badge-primary" style="padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.65">
-          اعرض إعلانك في الشريط العلوي ليظهر تلقائياً أمام <strong>جميع مستخدمي برنامج الإدارة</strong> (كمبيوتر، أندرويد، آيفون، ويب) مقابل <strong>100 جنيه فقط</strong>.
-        </div>
+      <div id="adSubmitForm" class="modal-body" style="gap:12px">
         <div>
           <label class="lbl" for="adSubText">نص الإعلان (حتى 120 حرف) *</label>
-          <input id="adSubText" type="text" maxlength="120" required class="field field-alt" placeholder="مثال: خصم 20% على كورسات البرمجة — للتفاصيل اضغط هنا" />
+          <input id="adSubText" type="text" maxlength="120" class="field field-alt" placeholder="مثال: خصم 20% على كورسات البرمجة — للتفاصيل اضغط هنا" />
           <div class="section-desc" style="font-size:11px;text-align:left"><span id="adSubCharCount">0</span> / 120</div>
         </div>
         <div class="form-row-2">
           <div>
-            <label class="lbl" for="adSubName">اسم المعلن / النشاط *</label>
-            <input id="adSubName" type="text" required class="field field-alt" placeholder="مثال: أكاديمية النور" />
+            <label class="lbl" for="adSubName">اسم المعلن / النشاط</label>
+            <input id="adSubName" type="text" class="field field-alt" placeholder="مثال: أكاديمية النور" />
           </div>
           <div>
-            <label class="lbl" for="adSubContact">رقم الواتساب أو رابط الإعلان *</label>
-            <input id="adSubContact" type="text" required dir="ltr" class="field field-alt" placeholder="01012345678 أو https://..." />
+            <label class="lbl" for="adSubContact">رقم الواتساب أو رابط الإعلان</label>
+            <input id="adSubContact" type="text" dir="ltr" class="field field-alt" placeholder="01012345678 أو https://..." />
           </div>
         </div>
-        <div>
-          <label class="lbl" for="adSubPaymentRef">بيانات التحويل (100 ج.م — فودافون كاش / إنستاباي)</label>
-          <input id="adSubPaymentRef" type="text" class="field field-alt" placeholder="اكتب رقم المحول منه أو مرجع التحويل لتسريع التفعيل" />
-        </div>
-        <div class="progress-box stack" style="gap:6px">
-          <span class="kpi-label">👁️ معاينة شكل الإعلان في الشريط</span>
-          <div class="global-ad-bar" style="margin:0">
-            <div class="global-ad-link" style="pointer-events:none">
-              <span class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلان</span>
-              <span id="adSubPreviewText" class="global-ad-text">سيظهر نص إعلانك هنا أمام جميع المستخدمين...</span>
-            </div>
+
+        <!-- Vodafone Cash Payment Card -->
+        <div class="progress-box stack" style="gap:10px;border-color:#ef4444;background:rgba(230,0,0,0.08);text-align:center">
+          <div style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;padding:5px 14px;border-radius:999px;background:#e60000;color:#ffffff;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(230,0,0,0.32)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.5 14.5c-2.5 0-4.5-1.9-4.5-4.4 0-2.1 1.4-3.9 3.4-4.4-.5.6-.8 1.3-.8 2.1 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.8-.5 2.6-1.9 4.6-3.1 4.6z"/></svg>
+            <span>فودافون كاش • Vodafone Cash</span>
+          </div>
+          <p style="margin:0;font-size:13px;font-weight:700;line-height:1.7">
+            لتفعيل خدمة الإعلانات لمدة شهر واحد (30 يوم)، قم بتحويل مبلغ <strong style="color:var(--primary)">100 جنيه</strong> على الرقم الظاهر أمامك:
+          </p>
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+            <strong id="vfCashNumberText" dir="ltr" class="tabular" style="font-size:22px;font-weight:900;letter-spacing:0.06em;color:var(--primary);padding:6px 14px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--gold-border)">01025148999</strong>
+            <button id="btnCopyVfCashNum" type="button" class="btn btn-outline btn-sm">📋 نسخ الرقم</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px">
+            <button id="btnAdPayNow" type="button" class="btn btn-primary" style="flex:1;min-width:140px">✅ هحول دلوقت</button>
+            <button id="btnAdPayLater" type="button" class="btn btn-outline" style="flex:1;min-width:140px">⏳ خليها بعدين</button>
           </div>
         </div>
+
+        <!-- Dynamic Result Textbox -->
+        <div id="adSubResultBox" class="hidden" style="width:100%">
+          <textarea id="adSubResultText" readonly rows="2" class="textarea field-alt" style="text-align:center;font-weight:800;font-size:13.5px;line-height:1.65;resize:none"></textarea>
+        </div>
+
         <div class="modal-foot">
           <button data-close-modal="adSubmitModal" type="button" class="btn btn-outline">إغلاق</button>
-          <button id="btnAdSendGmailWeb" type="button" class="btn btn-outline">🌐 فتح Gmail</button>
-          <button type="submit" class="btn btn-primary">📧 إرسال طلب الإعلان (100 ج.م)</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -7386,19 +7412,29 @@
     document.getElementById('btnSugSendMail')?.addEventListener('click', () => sendSuggestion(false));
     document.getElementById('btnSugSendGmailWeb')?.addEventListener('click', () => sendSuggestion(true));
 
-    // v1.8.0 Global Ad Ticker (fetches central ads.json so approved ads appear for ALL users) & 100 EGP Booking
+    // v1.8.1 Global Animated Ad Ticker + In-App Vodafone Cash Flow + Owner Approval/Rejection
     const ADS_FEED_URL = 'https://alilo316.github.io/ELEDARA/ads.json';
     const ADS_CACHE_KEY = 'eledara_global_ads_v1';
+    const AD_REQUESTS_KEY = 'eledara_ad_requests_v1';
     const DEFAULT_GLOBAL_ADS = [{
       id: 'promo-100',
       badge: 'إعلان',
-      title: 'مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!',
+      title: 'مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م لمدة 30 يوم!',
       link: ''
     }];
     let globalAds = [...DEFAULT_GLOBAL_ADS];
     let globalAdIdx = 0;
     let globalAdTimer = null;
 
+    function getAdRequests() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(AD_REQUESTS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function saveAdRequests(arr) {
+      try { localStorage.setItem(AD_REQUESTS_KEY, JSON.stringify(arr)); } catch {}
+    }
     function loadCachedAds() {
       try {
         const raw = localStorage.getItem(ADS_CACHE_KEY);
@@ -7408,18 +7444,27 @@
         }
       } catch {}
     }
+    function getMergedActiveAds() {
+      const approvedLocal = getAdRequests()
+        .filter(r => r.status === 'approved' && r.title)
+        .map(r => ({ id: r.id, badge: 'إعلان', title: r.title, link: r.contact || '' }));
+      const map = new Map();
+      [...approvedLocal, ...globalAds].forEach(a => { if (a && a.title) map.set(a.id || a.title, a); });
+      const list = [...map.values()];
+      return list.length ? list : [...DEFAULT_GLOBAL_ADS];
+    }
     function renderGlobalAdBar() {
       const bar = document.getElementById('globalAdBar');
       if (!bar) return;
-      if (!globalAds.length) globalAds = [...DEFAULT_GLOBAL_ADS];
-      if (globalAdIdx >= globalAds.length) globalAdIdx = 0;
-      const ad = globalAds[globalAdIdx] || DEFAULT_GLOBAL_ADS[0];
+      const list = getMergedActiveAds();
+      if (globalAdIdx >= list.length) globalAdIdx = 0;
+      const ad = list[globalAdIdx] || DEFAULT_GLOBAL_ADS[0];
       const badgeEl = document.getElementById('globalAdBadge');
       const txtEl = document.getElementById('globalAdText');
       const nextBtn = document.getElementById('btnGlobalAdNext');
       if (badgeEl) badgeEl.textContent = `📢 ${ad.badge || 'إعلان'}`;
       if (txtEl) txtEl.textContent = ad.title || '';
-      if (nextBtn) nextBtn.classList.toggle('hidden', globalAds.length <= 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', list.length <= 1);
     }
     async function refreshGlobalAds() {
       if (location.protocol === 'file:') return;
@@ -7440,14 +7485,17 @@
       const cEl = document.getElementById('adSubContact');
       if (nEl && !nEl.value.trim() && state.settings?.businessName) nEl.value = state.settings.businessName;
       if (cEl && !cEl.value.trim() && state.settings?.supportPhone) cEl.value = state.settings.supportPhone;
+      document.getElementById('adSubResultBox')?.classList.add('hidden');
       openModal('adSubmitModal');
     }
     document.getElementById('btnOpenAdSubmit')?.addEventListener('click', openAdSubmitModal);
     document.getElementById('btnGlobalAdNext')?.addEventListener('click', () => {
-      if (globalAds.length > 1) { globalAdIdx = (globalAdIdx + 1) % globalAds.length; renderGlobalAdBar(); }
+      const list = getMergedActiveAds();
+      if (list.length > 1) { globalAdIdx = (globalAdIdx + 1) % list.length; renderGlobalAdBar(); }
     });
     document.getElementById('globalAdLink')?.addEventListener('click', () => {
-      const ad = globalAds[globalAdIdx];
+      const list = getMergedActiveAds();
+      const ad = list[globalAdIdx];
       if (!ad || !ad.link) return openAdSubmitModal();
       const lk = String(ad.link).trim();
       if (/^https?:\/\//i.test(lk)) { window.open(lk, '_blank', 'noopener'); return; }
@@ -7456,62 +7504,119 @@
       openAdSubmitModal();
     });
     document.getElementById('adSubText')?.addEventListener('input', e => {
-      const v = e.target.value || '';
       const cnt = document.getElementById('adSubCharCount');
-      const prev = document.getElementById('adSubPreviewText');
-      if (cnt) cnt.textContent = String(v.length);
-      if (prev) prev.textContent = v.trim() || 'سيظهر نص إعلانك هنا أمام جميع المستخدمين...';
+      if (cnt) cnt.textContent = String((e.target.value || '').length);
     });
-    function buildAdBookingPayload() {
+    document.getElementById('btnCopyVfCashNum')?.addEventListener('click', () => {
+      copyText('01025148999', 'تم نسخ رقم فودافون كاش (01025148999) ✓');
+    });
+    document.getElementById('btnAdPayNow')?.addEventListener('click', () => {
       const adTxt = document.getElementById('adSubText')?.value.trim() || '';
-      const name = document.getElementById('adSubName')?.value.trim() || '';
+      const name = document.getElementById('adSubName')?.value.trim() || state.settings?.businessName || 'معلن';
       const contact = document.getElementById('adSubContact')?.value.trim() || '';
-      const payRef = document.getElementById('adSubPaymentRef')?.value.trim() || 'لم يُذكر بعد';
-      if (!adTxt || !name || !contact) {
-        showToast('أكمل نص الإعلان واسم المعلن ووسيلة التواصل أولاً');
-        return null;
+      if (!adTxt) {
+        showToast('اكتب نص الإعلان أولاً قبل التأكيد');
+        document.getElementById('adSubText')?.focus();
+        return;
       }
-      const subject = `[طلب إعلان 100 ج.م — الإدارة] ${name}`;
-      const body = [
-        'طلب نشر إعلان في الشريط العام (100 جنيه مصري):',
-        `اسم المعلن / النشاط: ${name}`,
-        `رقم التواصل / الرابط: ${contact}`,
-        `نص الإعلان المطلوب: ${adTxt}`,
-        `بيانات التحويل / الدفع: ${payRef}`,
-        `التاريخ: ${todayStr()}`,
-        '-----------------------------',
-        'كود الإعلان الجاهز للإضافة في ads.json:',
-        JSON.stringify({ id: `ad-${Date.now()}`, badge: 'إعلان', title: adTxt, link: contact }, null, 2)
-      ].join('\n');
-      return { subject, body };
-    }
-    function submitAdBooking(useWebGmail) {
-      const payload = buildAdBookingPayload();
-      if (!payload) return;
-      const su = encodeURIComponent(payload.subject);
-      const bo = encodeURIComponent(payload.body);
-      showToast('📧 جاري فتح رسالة طلب الإعلان إلى melosha07@gmail.com...');
-      if (useWebGmail) {
-        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${SUGGESTION_EMAIL}&su=${su}&body=${bo}`, '_blank', 'noopener');
-      } else {
-        window.location.href = `mailto:${SUGGESTION_EMAIL}?subject=${su}&body=${bo}`;
+      const list = getAdRequests();
+      list.unshift({
+        id: 'ad-' + Date.now(),
+        title: adTxt,
+        name,
+        contact,
+        status: 'pending',
+        createdAt: todayStr()
+      });
+      saveAdRequests(list);
+      const box = document.getElementById('adSubResultBox');
+      const res = document.getElementById('adSubResultText');
+      if (res) {
+        res.value = 'سيتم تشغيل اعلانك خلال 24 ساعة';
+        res.style.borderColor = 'var(--success)';
+        res.style.color = 'var(--success)';
       }
-      logActivity?.('settings', 'إعداد طلب إعلان في الشريط العام (100 ج.م)');
+      box?.classList.remove('hidden');
+      renderOwnerAdRequests();
+      logActivity?.('settings', `طلب إعلان جديد (بانتظار مراجعة المالك): ${adTxt}`);
+      showToast('✅ تم تسجيل طلب الإعلان — سيتم تشغيل إعلانك خلال 24 ساعة');
+    });
+    document.getElementById('btnAdPayLater')?.addEventListener('click', () => {
+      const box = document.getElementById('adSubResultBox');
+      const res = document.getElementById('adSubResultText');
+      if (res) {
+        res.value = 'هنستناك المرة الجاية .. بس متتأخرش في إنك تعلن عن نفسك سواء هنا او في اي مكان تقدر تعلن فيه';
+        res.style.borderColor = 'var(--warning)';
+        res.style.color = 'var(--warning)';
+      }
+      box?.classList.remove('hidden');
+    });
+
+    function renderOwnerAdRequests() {
+      const box = document.getElementById('ownerAdRequestsBox');
+      if (!box) return;
+      const list = getAdRequests();
+      if (!list.length) {
+        box.innerHTML = '<div class="section-desc" style="font-size:12px">لا توجد طلبات إعلانات مسجلة حالياً على هذا الجهاز.</div>';
+        return;
+      }
+      box.innerHTML = list.map(r => {
+        const stBadge = r.status === 'approved'
+          ? '<span class="badge badge-success">✅ موافق عليه</span>'
+          : (r.status === 'rejected' ? '<span class="badge badge-error">❌ مرفوض</span>' : '<span class="badge badge-warning">⏳ بانتظار الموافقة</span>');
+        return `
+          <div class="progress-box stack" style="gap:6px;padding:8px 10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+              <strong style="font-size:12px">${esc(r.name || 'معلن')} ${r.contact ? `(${esc(r.contact)})` : ''}</strong>
+              ${stBadge}
+            </div>
+            <div style="font-size:12px">${esc(r.title)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" data-ad-approve="${esc(r.id)}" class="btn btn-primary btn-sm" style="padding:4px 10px;font-size:11px">✅ موافقة</button>
+              <button type="button" data-ad-reject="${esc(r.id)}" class="btn btn-danger-soft btn-sm" style="padding:4px 10px;font-size:11px">❌ رفض</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
-    document.getElementById('adSubmitForm')?.addEventListener('submit', e => { e.preventDefault(); submitAdBooking(false); });
-    document.getElementById('btnAdSendGmailWeb')?.addEventListener('click', () => submitAdBooking(true));
+    document.getElementById('ownerAdRequestsBox')?.addEventListener('click', e => {
+      const appBtn = e.target.closest('[data-ad-approve]');
+      const rejBtn = e.target.closest('[data-ad-reject]');
+      if (!appBtn && !rejBtn) return;
+      const id = appBtn ? appBtn.dataset.adApprove : rejBtn.dataset.adReject;
+      const list = getAdRequests();
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.status = appBtn ? 'approved' : 'rejected';
+      saveAdRequests(list);
+      renderOwnerAdRequests();
+      renderGlobalAdBar();
+      showToast(appBtn ? '✅ تمت الموافقة على الإعلان وتشغيله في الشريط!' : '❌ تم رفض الإعلان وإيقافه');
+    });
+    document.getElementById('btnOwnerCopyAdsJson')?.addEventListener('click', () => {
+      const payload = {
+        updatedAt: todayStr(),
+        priceEgp: 100,
+        ads: getMergedActiveAds()
+      };
+      copyText(JSON.stringify(payload, null, 2), 'تم نسخ ads.json المعتمد بنجاح ✓');
+    });
+    document.getElementById('btnOwnerOpen')?.addEventListener('click', renderOwnerAdRequests);
+    document.getElementById('ownerLoginForm')?.addEventListener('submit', () => setTimeout(renderOwnerAdRequests, 50));
 
     loadCachedAds();
     renderGlobalAdBar();
+    renderOwnerAdRequests();
     setTimeout(refreshGlobalAds, 1800);
     setInterval(refreshGlobalAds, 15 * 60 * 1000);
     globalAdTimer = setInterval(() => {
-      if (globalAds.length > 1) { globalAdIdx = (globalAdIdx + 1) % globalAds.length; renderGlobalAdBar(); }
+      const list = getMergedActiveAds();
+      if (list.length > 1) { globalAdIdx = (globalAdIdx + 1) % list.length; renderGlobalAdBar(); }
     }, 6500);
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.8.0';
-    const APP_BUILD = 13;
+    const APP_VERSION = '1.8.1';
+    const APP_BUILD = 14;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';
