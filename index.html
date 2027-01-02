@@ -671,27 +671,30 @@
     html[data-theme="light"] .global-ad-bar {
       background: linear-gradient(90deg, #fef9c3, #e0f2fe); border-color: #eab308;
     }
-    .global-ad-link {
-      flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px;
-      cursor: pointer; text-align: right; background: none; border: none; padding: 0;
-      color: var(--text); font-weight: 700; overflow: hidden;
-    }
     .global-ad-marquee-wrap {
-      flex: 1; min-width: 0; overflow: hidden; position: relative;
+      flex: 1; min-width: 0; overflow: hidden; direction: ltr; position: relative;
     }
-    .global-ad-text {
-      display: inline-block; white-space: nowrap; will-change: transform;
-      animation: adMarqueeScroll 16s linear infinite;
+    .global-ad-track {
+      display: inline-flex; align-items: center; gap: 14px; white-space: nowrap;
+      padding-left: 100%; will-change: transform;
+      animation: adMarqueeLtr var(--ad-dur, 20s) linear infinite;
     }
-    .global-ad-bar:hover .global-ad-text,
-    .global-ad-bar:active .global-ad-text { animation-play-state: paused; }
-    @keyframes adMarqueeScroll {
+    .global-ad-marquee-wrap:hover .global-ad-track,
+    .global-ad-track:hover { animation-play-state: paused; }
+    .global-ad-item {
+      direction: rtl; unicode-bidi: plaintext;
+      appearance: none; background: none; border: none; padding: 0; margin: 0;
+      font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .global-ad-item:hover { color: var(--primary); }
+    .global-ad-sep { font-size: 13px; flex-shrink: 0; user-select: none; }
+    @keyframes adMarqueeLtr {
       0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+      100% { transform: translateX(0%); }
     }
     @media (max-width: 639px) {
       .global-ad-bar { padding: 6px 8px; gap: 6px; font-size: 11.5px; }
-      .global-ad-text { animation-duration: 13s; }
     }
 
     /* v1.4.0 Speed & Ease-of-Use UX Styles */
@@ -1126,14 +1129,13 @@
       </div>
 
       <div id="globalAdBar" class="global-ad-bar no-print">
-        <button id="globalAdLink" type="button" class="global-ad-link" title="اضغط للتفاصيل">
-          <span id="globalAdBadge" class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلان</span>
-          <span class="global-ad-marquee-wrap"><span id="globalAdText" class="global-ad-text">مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م فقط!</span></span>
-        </button>
-        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-          <button id="btnGlobalAdNext" type="button" class="icon-btn hidden" style="width:24px;height:24px;font-size:11px" title="الإعلان التالي">‹</button>
-          <button id="btnOpenAdSubmit" type="button" class="btn btn-primary btn-sm" style="min-height:28px;padding:4px 9px;font-size:11px">📢 أعلن هنا (100 ج.م)</button>
+        <span class="badge badge-primary" style="flex-shrink:0;font-size:10.5px">📢 إعلانات</span>
+        <div class="global-ad-marquee-wrap">
+          <div id="globalAdTrack" class="global-ad-track">
+            <button type="button" class="global-ad-item" data-ad-idx="0">مساحتك الإعلانية هنا — اعرض نشاطك أو منتجك أمام جميع مستخدمي برنامج الإدارة بـ 100 ج.م لمدة 30 يوم!</button>
+          </div>
         </div>
+        <button id="btnOpenAdSubmit" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;min-height:28px;padding:4px 9px;font-size:11px">📢 أعلن هنا (100 ج.م)</button>
       </div>
 
       <div class="tabs-scroll">
@@ -1784,7 +1786,7 @@
         <div class="progress-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-color:var(--gold-border)">
           <div>
             <div style="font-size:13px;font-weight:800">🔄 التحديث التلقائي المباشر</div>
-            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.1</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
+            <div id="updateStatusText" class="section-desc">الإصدار الحالي: <strong dir="ltr">v1.8.2</strong> — عند توفر نسخة جديدة يظهر لك إشعار بالأعلى لتختار التحديث وقتما تشاء دون المساس ببياناتك.</div>
           </div>
           <button id="btnCheckUpdateManual" type="button" class="btn btn-outline btn-sm">تحقق من التحديثات الآن</button>
         </div>
@@ -7445,26 +7447,34 @@
       } catch {}
     }
     function getMergedActiveAds() {
+      const promoId = 'promo-100';
       const approvedLocal = getAdRequests()
         .filter(r => r.status === 'approved' && r.title)
+        .slice()
+        .reverse()
         .map(r => ({ id: r.id, badge: 'إعلان', title: r.title, link: r.contact || '' }));
+      const remoteClientAds = (globalAds || []).filter(a => a && a.title && a.id !== promoId);
       const map = new Map();
-      [...approvedLocal, ...globalAds].forEach(a => { if (a && a.title) map.set(a.id || a.title, a); });
-      const list = [...map.values()];
-      return list.length ? list : [...DEFAULT_GLOBAL_ADS];
+      [...remoteClientAds, ...approvedLocal].forEach(a => map.set(a.id || a.title, a));
+      const clientAds = [...map.values()];
+      const promo = (globalAds || []).find(a => a && a.id === promoId) || DEFAULT_GLOBAL_ADS[0];
+      return [...clientAds, promo];
     }
     function renderGlobalAdBar() {
-      const bar = document.getElementById('globalAdBar');
-      if (!bar) return;
+      const track = document.getElementById('globalAdTrack');
+      if (!track) return;
       const list = getMergedActiveAds();
-      if (globalAdIdx >= list.length) globalAdIdx = 0;
-      const ad = list[globalAdIdx] || DEFAULT_GLOBAL_ADS[0];
-      const badgeEl = document.getElementById('globalAdBadge');
-      const txtEl = document.getElementById('globalAdText');
-      const nextBtn = document.getElementById('btnGlobalAdNext');
-      if (badgeEl) badgeEl.textContent = `📢 ${ad.badge || 'إعلان'}`;
-      if (txtEl) txtEl.textContent = ad.title || '';
-      if (nextBtn) nextBtn.classList.toggle('hidden', list.length <= 1);
+      // In LTR track flowing left-to-right, reverse DOM order so the first ad (e.g. Ad 1) enters from the left first,
+      // followed by 🌸, then Ad 2, ..., and "مساحتك الإعلانية هنا" at the end!
+      const ordered = [...list].reverse();
+      track.innerHTML = ordered.map((ad, idx) => {
+        const realIdx = list.length - 1 - idx;
+        const itemHtml = `<button type="button" class="global-ad-item" data-ad-idx="${realIdx}">${esc(ad.title)}</button>`;
+        return idx < ordered.length - 1 ? `${itemHtml}<span class="global-ad-sep" aria-hidden="true">🌸</span>` : itemHtml;
+      }).join('');
+      const totalChars = list.reduce((s, a) => s + String(a.title || '').length, 0);
+      const dur = Math.max(18, Math.min(55, Math.round(totalChars * 0.22)));
+      track.style.setProperty('--ad-dur', `${dur}s`);
     }
     async function refreshGlobalAds() {
       if (location.protocol === 'file:') return;
@@ -7489,13 +7499,11 @@
       openModal('adSubmitModal');
     }
     document.getElementById('btnOpenAdSubmit')?.addEventListener('click', openAdSubmitModal);
-    document.getElementById('btnGlobalAdNext')?.addEventListener('click', () => {
+    document.getElementById('globalAdTrack')?.addEventListener('click', e => {
+      const btn = e.target.closest('[data-ad-idx]');
+      if (!btn) return;
       const list = getMergedActiveAds();
-      if (list.length > 1) { globalAdIdx = (globalAdIdx + 1) % list.length; renderGlobalAdBar(); }
-    });
-    document.getElementById('globalAdLink')?.addEventListener('click', () => {
-      const list = getMergedActiveAds();
-      const ad = list[globalAdIdx];
+      const ad = list[Number(btn.dataset.adIdx)];
       if (!ad || !ad.link) return openAdSubmitModal();
       const lk = String(ad.link).trim();
       if (/^https?:\/\//i.test(lk)) { window.open(lk, '_blank', 'noopener'); return; }
@@ -7609,14 +7617,10 @@
     renderOwnerAdRequests();
     setTimeout(refreshGlobalAds, 1800);
     setInterval(refreshGlobalAds, 15 * 60 * 1000);
-    globalAdTimer = setInterval(() => {
-      const list = getMergedActiveAds();
-      if (list.length > 1) { globalAdIdx = (globalAdIdx + 1) % list.length; renderGlobalAdBar(); }
-    }, 6500);
 
     // Automatic Over-The-Air (OTA) Update Engine (Web/PWA + Windows EXE + Android APK) — User-Choice Banner
-    const APP_VERSION = '1.8.1';
-    const APP_BUILD = 14;
+    const APP_VERSION = '1.8.2';
+    const APP_BUILD = 15;
     const OTA_MANIFEST_URL = 'https://alilo316.github.io/ELEDARA/version.json';
     let otaUpdateMode = '';
     let otaAvailableTag = '';

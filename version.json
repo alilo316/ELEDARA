@@ -1,9 +1,9 @@
 {
-  "version": "1.8.1",
-  "build": 14,
+  "version": "1.8.2",
+  "build": 15,
   "releasedAt": "2027-01-02",
-  "notes": "v1.8.1: Moving Ad Ticker + In-App Vodafone Cash (01025148999) 30-day 100 EGP flow + Owner Approve/Reject",
-  "indexSha256": "c2c77f244b009dc37102b3da2b5760c0df24ae5ff89b09e52f4371f1db61627c",
+  "notes": "v1.8.2: Full-width left-to-right marquee with flower separators & promo always last",
+  "indexSha256": "a387adc9ba2c53020aaddb0b4eb4f3cbdc587f6c17242cf3448f698d226afd6b",
   "appUrl": "https://alilo316.github.io/ELEDARA/",
   "downloadUrl": "https://alilo316.github.io/ELEDARA/download.html",
   "exeUrl": "https://alilo316.github.io/ELEDARA/ElEdara.exe",
